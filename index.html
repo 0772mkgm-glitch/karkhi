@@ -329,7 +329,7 @@ async function escpos(src){
 const wsSend=data=>new Promise((ok,no)=>{let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){no('ctor: '+e);return}
  let opened=false,reply='';window.__wsReply='';
  const t=setTimeout(()=>{try{w.close()}catch(e){}no('timeout state='+w.readyState)},4000);
- w.onopen=()=>{opened=true;clearTimeout(t);w.send(data);setTimeout(()=>{try{w.close(1000)}catch(e){}window.__wsReply=reply;ok()},1500)};
+ w.onopen=()=>{opened=true;clearTimeout(t);w.send(data);setTimeout(()=>{try{w.close(1000)}catch(e){}window.__wsReply=reply;ok()},400)};
  w.onmessage=e=>{reply+=(typeof e.data==='string'?e.data:'[bin]')};
  w.onerror=()=>{clearTimeout(t);no(opened?'error after open':'cannot connect')}});
 const render1=h=>{$('rc').innerHTML=h;rcToImg();return $('rc').querySelector('img').src};
@@ -338,7 +338,7 @@ window.printQueue=async list=>{
  if(!cfg||!cfg.main||working)return;working=true;
  const jobs=list.filter(o=>o&&o.pq&&Date.now()-o.pq<432e5&&!st.get('done',[]).includes(o.ts+':'+o.pq)).sort((a,b)=>a.pq-b.pq);
  for(const o of jobs){
-  try{await wsSend(await escpos(render1(clean(o.h))));toastMsg('رد الخدمة: '+(window.__wsReply||'(ماكو رد)').slice(0,200),9000)}catch(e){toastMsg('⚠️ فشل الاتصال: '+e,7000);break}
+  try{await wsSend(await escpos(render1(clean(o.h))));toastMsg('✓ طُبع الطلب',2500)}catch(e){toastMsg('⚠️ أكو طلب ينتظر الطباعة. شغّل Server for RawBT وتأكد من الإذن ('+e+')',7000);break}
   st.set('done',st.get('done',[]).concat(o.ts+':'+o.pq).slice(-500));updO(o.ts,{pq:0});
   await new Promise(r=>setTimeout(r,1500))}
  working=false};
@@ -346,7 +346,7 @@ doPrint=function(){
  if(!cfg)return localPrint();
  if(!cfg.main){toastMsg('✓ تم الحفظ، راح يطبع بجهاز الطابعة',3000);return}
  const h=$('rc').innerHTML;
- escpos(render1(h)).then(wsSend).then(()=>toastMsg('رد الخدمة: '+(window.__wsReply||'(ماكو رد)').slice(0,200),9000)).catch(()=>{$('rc').innerHTML=h;localPrint()})};
+ escpos(render1(h)).then(wsSend).then(()=>toastMsg('✓ تم حفظ الطلب وطباعته',3000)).catch(()=>{$('rc').innerHTML=h;localPrint()})};
 rep=function(ts){if(cfg&&!cfg.main){updO(ts,{pq:Date.now()});toastMsg('✓ اندز لجهاز الطابعة',3000)}else localRep(ts)};
 const wake=()=>{if(cfg&&cfg.main&&!document.hidden)try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
 document.addEventListener('visibilitychange',wake);wake();
