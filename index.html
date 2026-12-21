@@ -118,7 +118,7 @@ const MENU=[
  {n:"تمن ومرق",p:0,c:"l",st:[R,S]},
  {n:"صينيه ام ال7",p:0,c:"l",st:[R,S],mx:3},{n:"صينيه ام ال10",p:0,c:"l",st:[R,S],mx:4},
  {n:"دليميه ام ال7",p:0,c:"l",st:[R,S],mx:3},{n:"دليميه ام ال10",p:0,c:"l",st:[R,S],mx:4},
- {n:"كاسة مرق",p:0,c:"l",st:[S],only:"halltake"},
+ {n:"كاسة مرق",p:1500,c:"l",st:[S],only:"halltake"},
  {n:"سوب",p:0,c:"l",st:[{t:"اللون",o:["اصفر","احمر"]}]},{n:"تشريب ضيافة",p:0,c:"l",st:[{t:"اللون",o:["اصفر","احمر"]}]}
 ];
 const TYPES=[["hall","صالة"],["halltake","سفري بالصالة"],["take","سفري بالدراجة"],["tray","صواني"]];
@@ -126,14 +126,17 @@ let type="hall",cat="b",sel=[],cart=[],edit=false,prices={},seq=1;
 const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 prices=st.get("prices2",{});seq=st.get("seq",1);
 const $=id=>document.getElementById(id);
-const price=m=>prices[m.n]??m.p;
+const TRAYP={"مخلمة":3000,"باقلاء":3000,"باسطرمة":3000,"عروگ وبيض":3000,"بيض ولحم":3000,"حميسة":3000,"بيض وبطاطا":3000,"بيض وطماطة":3000,"كبة":3500,"بيض وبصل":3000,"نفر بيض عيون":2500,"نفر بيض خبط":2500,"شوربة":2000,"قوزي":18000,"تشريب لحم":18000,"دليميه لحم":18000,"دجاجه ام ال15":15000,"دجاجه ام 20":20000,"نص دجاج ع التمن":10000,"ربع ع التمن":7000,"ربع مكحل":5000,"ربع ناشف":4000,"سمج":10000,"تشريب اجنحه":5000,"تشريب دجاج":5000,"تمن ومرق":3500,"صينيه ام ال7":7000,"صينيه ام ال10":10000,"دليميه ام ال7":7000,"دليميه ام ال10":10000};
+const pk=m=>type==="tray"?"t:"+m.n:m.n;
+const priceFor=(m,s)=>{const o=prices[pk(m)];if(o!==undefined)return o;if(type==="tray"){if(m.n==="باقلاء"&&/دهن حر/.test(s||""))return 3500;if(TRAYP[m.n]!==undefined)return TRAYP[m.n]}return m.p};
+const price=m=>priceFor(m,"");
 const fmt=n=>n.toLocaleString("en-US");
 
 function tabs(){
  $("tabs").innerHTML=TYPES.filter(t=>!(location.hash==="#take"&&(t[0]==="hall"||t[0]==="halltake"))).map(([k,l])=>`<button class="${k===type?"on":""}" onclick="setType('${k}')">${l}</button>`).join("");
  $("warn").style.display="none";$("tbl").style.display=type==="hall"?"block":"none";$("ref").style.display=(type==="hall"||type==="halltake")?"none":"block";$("ref").placeholder=type==="take"?"اسم الزبون":"اسم الزبون / العنوان";$("ph").style.display=type==="take"?"block":"none";sugg();
 }
-function setType(k){type=k;tabs();menu();render()}
+function setType(k){type=k;tabs();menu();cart.forEach(c=>{if(c.auto)return;const b=c.name.split(" - ")[0],m=MENU.find(x=>x.n===b);if(m)c.pr=priceFor(m,c.name.slice(b.length+3))});render()}
 function menu(){
  $("cats").innerHTML=CATS.map(([k,l])=>`<button class="${k===cat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
  $("menu").innerHTML=MENU.map((m,i)=>(m.c==="*"||m.c===cat)&&(!m.only||m.only===type)?`<button class="item" onclick="tap(${i})">${m.n}<small>${price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;"}</small></button>`:"").join("");
@@ -161,7 +164,7 @@ function addSp(){
 }
 function add(i,s){
  $("md").classList.remove("on");
- const m=MENU[i],name=m.n+(s?" - "+s:""),pr=price(m);
+ const m=MENU[i],name=m.n+(s?" - "+s:""),pr=priceFor(m,s);
  const x=cart.find(c=>c.name===name);
  x?x.q++:cart.push({name,pr,q:1});
  render();
@@ -274,17 +277,18 @@ function debts(){
  const sd=new Date().setHours(0,0,0,0),all=getO().filter(x=>x.paid===false&&x.ts<sd),un=all.filter(x=>kf(x)===af).sort((a,b)=>a.ts-b.ts),tu=un.reduce((a,x)=>a+x.t,0),L=PT.find(t=>t[0]===af)[1];
  $("mt").textContent="الديون";
  const days=[...new Set(un.map(x=>new Date(x.ts).toDateString()))];
- $("mo").innerHTML=afTabs(all,"d")+`<div style="margin-bottom:10px">ديون ${L}: <b style="color:#dc2626">${fmt(tu)}</b> · ${un.length} طلب</div>`+(un.length?days.map(dn=>{const l=un.filter(x=>new Date(x.ts).toDateString()===dn);return `<div style="font-weight:800;margin:10px 0 2px;display:flex;justify-content:space-between"><span>${new Date(l[0].ts).toLocaleDateString("en-GB")}</span><span style="color:#dc2626">${fmt(l.reduce((a,x)=>a+x.t,0))}</span></div>`+l.map(x=>`<div class="row"><div class="n"><b>${esc(x.r||x.l)}</b><small>${new Date(x.ts).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${fmt(x.t)}</small>${itm(x)}</div><button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'d')">استلمت</button></div>`).join("")}).join(""):'<p style="color:#16a34a;text-align:center;font-weight:700">✅ ماكو ديون</p>');
+ $("mo").innerHTML=afTabs(all,"d")+`<div style="margin-bottom:10px">ديون ${L}: <b style="color:#dc2626">${fmt(tu)}</b> · ${un.length} طلب</div>`+(af==="tray"&&un.length?`<button class="opt" style="background:#16a34a;color:#fff;border-color:#16a34a" onclick="payAll('d')">✅ استلمت كل حساب الصواني (${fmt(tu)})</button>`:"")+(un.length?days.map(dn=>{const l=un.filter(x=>new Date(x.ts).toDateString()===dn);return `<div style="font-weight:800;margin:10px 0 2px;display:flex;justify-content:space-between"><span>${new Date(l[0].ts).toLocaleDateString("en-GB")}</span><span style="color:#dc2626">${fmt(l.reduce((a,x)=>a+x.t,0))}</span></div>`+l.map(x=>`<div class="row"><div class="n"><b>${esc(x.r||x.l)}</b><small>${new Date(x.ts).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${fmt(x.t)}</small>${itm(x)}</div><button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'d')">استلمت</button></div>`).join("")}).join(""):'<p style="color:#16a34a;text-align:center;font-weight:700">✅ ماكو ديون</p>');
  $("md").classList.add("on");
 }
+function payAll(f){const sd=new Date().setHours(0,0,0,0),l=getO().filter(x=>x.paid===false&&kf(x)==="tray"&&(f==="d"?x.ts<sd:x.ts>=sd)),tu=l.reduce((a,x)=>a+x.t,0);if(!l.length)return;ask("تأكيد الاستلام","استلمت كل حساب الصواني؟<br><b>"+l.length+" طلب · "+fmt(tu)+"</b>",()=>{l.forEach(x=>updO(x.ts,{paid:true,pts:Date.now()}));f==="d"?debts():acc()})}
 function acc(){
  const sd=new Date().setHours(0,0,0,0),all=getO().filter(x=>x.paid===false&&x.ts>=sd),un=all.filter(x=>kf(x)===af).sort((a,b)=>a.ts-b.ts),tu=un.reduce((a,x)=>a+x.t,0),L=PT.find(t=>t[0]===af)[1];
  $("mt").textContent="الحسابات غير المستلمة";
- $("mo").innerHTML=afTabs(all,"a")+`<div style="margin-bottom:10px">غير المستلم (${L}): <b style="color:#dc2626">${fmt(tu)}</b> · ${un.length} طلب</div>`+(un.length?un.map(x=>{const d=new Date(x.ts);return `<div class="row"><div class="n"><b>${esc(x.r||x.l)}</b><small>${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${fmt(x.t)}</small>${itm(x)}</div><button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'a')">استلمت</button></div>`}).join(""):'<p style="color:#16a34a;text-align:center;font-weight:700">✅ كل حسابات '+L+' اليوم مستلمة</p>');
+ $("mo").innerHTML=afTabs(all,"a")+`<div style="margin-bottom:10px">غير المستلم (${L}): <b style="color:#dc2626">${fmt(tu)}</b> · ${un.length} طلب</div>`+(af==="tray"&&un.length?`<button class="opt" style="background:#16a34a;color:#fff;border-color:#16a34a" onclick="payAll('a')">✅ استلمت كل حساب الصواني (${fmt(tu)})</button>`:"")+(un.length?un.map(x=>{const d=new Date(x.ts);return `<div class="row"><div class="n"><b>${esc(x.r||x.l)}</b><small>${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${fmt(x.t)}</small>${itm(x)}</div><button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'a')">استلمت</button></div>`}).join(""):'<p style="color:#16a34a;text-align:center;font-weight:700">✅ كل حسابات '+L+' اليوم مستلمة</p>');
  $("md").classList.add("on");
 }
 function ask(t,msg,ok){$("mt").textContent=t;$("mo").innerHTML=`<p style="margin:0 0 12px;font-size:17px">${msg}</p><button class="opt" id="yes" style="background:#dc2626;color:#fff">نعم</button>`;$("md").classList.add("on");$("yes").onclick=ok}
-function askPrice(i){const m=MENU[i];$("mt").textContent="السعر الجديد لـ "+m.n;$("mo").innerHTML=`<input id="pv" type="number" inputmode="numeric" value="${price(m)}" style="margin-bottom:8px"><button class="opt" id="pok" style="background:var(--ac);color:var(--ac2)">حفظ</button>`;$("md").classList.add("on");$("pok").onclick=()=>{const v=$("pv").value;if(v!==""&&+v>=0){prices[m.n]=+v;st.set("prices2",prices);menu();render()}$("md").classList.remove("on")};setTimeout(()=>$("pv").select(),50)}
+function askPrice(i){const m=MENU[i];$("mt").textContent="السعر الجديد لـ "+m.n;$("mo").innerHTML=`<input id="pv" type="number" inputmode="numeric" value="${price(m)}" style="margin-bottom:8px"><button class="opt" id="pok" style="background:var(--ac);color:var(--ac2)">حفظ</button>`;$("md").classList.add("on");$("pok").onclick=()=>{const v=$("pv").value;if(v!==""&&+v>=0){prices[pk(m)]=+v;st.set("prices2",prices);menu();render()}$("md").classList.remove("on")};setTimeout(()=>$("pv").select(),50)}
 function kit(){const sd=new Date().setHours(0,0,0,0),now=Date.now(),l=getO().filter(x=>x.ts>=sd&&(!x.rdy||!x.rts||now-x.rts<600000)).sort((a,b)=>a.ts-b.ts);const nw=l.filter(x=>!x.rdy&&!kSeen.has(x.ts)&&now-x.ts<90000);l.forEach(x=>kSeen.add(x.ts));if(nw.length&&kAc)kSnd();$('ksnd').style.display=kAc?'none':'block';const A=l.filter(x=>!x.rdy),B=l.filter(x=>x.rdy).sort((a,b)=>(b.rts||0)-(a.rts||0));$('kn').textContent=A.length?A.length+' بالانتظار':'كلشي جاهز ✓';const tile=x=>{const d=new Date(x.ts),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),L=(TYPES.find(y=>y[0]===kf(x))||[])[1]||x.l,m=Math.max(0,Math.floor(((x.rdy&&x.rts?x.rts:now)-x.ts)/60000)),late=!x.rdy&&m>=10;return `<div class="kt${x.rdy?' rd':''}${late?' late':''}" onclick="kRdy(${x.ts})"><div class="kh"><b>${esc(L)}${x.r?' - '+esc(x.r):''}</b><span class="ktm">${x.rdy?'✓ جاهز بعد ':'⏱ '}${m} د</span></div><div class="ksm">#${x.id} · ${t}</div>${(x.items||[]).map(i=>`<div class="ki"><b>${i.q}×</b> ${i.name}</div>`).join('')}${x.note?`<div class="kno">📝 ${esc(x.note)}</div>`:''}</div>`};$('kl').innerHTML=`<div class="ksec">🆕 الطلبات الجديدة (${A.length})</div>`+(A.length?A.map(tile).join(''):'<p class="kemp">ماكو طلبات جديدة</p>')+`<div class="ksec">✅ الطلبات اللي تم تجهيزها (${B.length})</div>`+(B.length?B.map(tile).join(''):'<p class="kemp">ماكو</p>')}
 function kRdy(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;updO(ts,x.rdy?{rdy:false,rts:null}:{rdy:true,rts:Date.now()});kit()}
 let kAc=null,kSeen=new Set();
