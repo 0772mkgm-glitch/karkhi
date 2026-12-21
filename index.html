@@ -173,7 +173,7 @@ function ch(i,d){cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);render()}
 const sum=()=>cart.reduce((a,c)=>a+c.pr*c.q,0);
 const GIFT_ALWAYS=["دجاجه ام ال15","دجاجه ام 20","نص دجاج ع التمن","قوزي","سمج","صينيه ام ال7","صينيه ام ال10"];
 function giftOK(){
- if(type==="tray")return cart.some(c=>!/^(تشريب (لحم|دجاج|اجنحه)|دليميه)/.test(c.name));
+ if(type==="tray")return cart.some(c=>{const m=MENU.find(x=>x.n===c.name.split(" - ")[0]);return !(m&&m.c==="b")&&!/^(تشريب (لحم|دجاج|اجنحه)|دليميه)/.test(c.name)});
  if(type!=="halltake"&&type!=="take")return false;
  let n=0;
  for(const c of cart){const b=c.name.split(" - ")[0];
