@@ -335,25 +335,26 @@ const wsOld=data=>new Promise((ok,no)=>{let w;try{w=new WebSocket('ws://127.0.0.
 const serialPorts=async()=>{try{return navigator.serial?await navigator.serial.getPorts():[]}catch(e){return[]}};
 let chain=Promise.resolve();
 const serialSend=async(port,data)=>{await port.open({baudRate:115200});try{const w=port.writable.getWriter();try{await w.write(data)}finally{w.releaseLock()}await new Promise(r=>setTimeout(r,1500+data.length/10))}finally{await port.close()}};
-const wsSend=data=>{const job=chain.then(async()=>{const p=await serialPorts();return p.length?serialSend(p[p.length-1],data):wsOld(data)});chain=job.catch(()=>{});return job};
+const b64=d=>{let t='';for(let i=0;i<d.length;i+=8192)t+=String.fromCharCode.apply(null,d.subarray(i,i+8192));return btoa(t)};
+const wsSend=data=>{const job=chain.then(async()=>{if(window.KPrinter){const e=KPrinter.print(b64(data));if(e)throw e;return}const p=await serialPorts();return p.length?serialSend(p[p.length-1],data):wsOld(data)});chain=job.catch(()=>{});return job};
 const render1=h=>{$('rc').innerHTML=h;rcToImg();return $('rc').querySelector('img').src};
 let working=false;
 window.printQueue=async list=>{
  if(!cfg||!cfg.main||working)return;working=true;
  const jobs=list.filter(o=>o&&o.pq&&Date.now()-o.pq<432e5&&!st.get('done',[]).includes(o.ts+':'+o.pq)).sort((a,b)=>a.pq-b.pq);
  for(const o of jobs){
-  try{await wsSend(await escpos(render1(clean(o.h))));toastMsg('✓ طُبع الطلب',2500)}catch(e){toastMsg('⚠️ أكو طلب ينتظر الطباعة. شغّل Server for RawBT وتأكد من الإذن ('+e+')',7000);break}
+  try{await wsSend(await escpos(render1(clean(o.h))));toastMsg('✓ طُبع الطلب',2500)}catch(e){toastMsg('⚠️ أكو طلب ينتظر الطباعة. '+(window.KPrinter?'':'شغّل Server for RawBT وتأكد من الإذن ')+'('+e+')',7000);break}
   st.set('done',st.get('done',[]).concat(o.ts+':'+o.pq).slice(-500));updO(o.ts,{pq:0});
   await new Promise(r=>setTimeout(r,1500))}
  working=false};
 doPrint=function(){
- if(!cfg)return localPrint();
- if(!cfg.main){toastMsg('✓ تم الحفظ، راح يطبع بجهاز الطابعة',3000);return}
+ if(!cfg&&!window.KPrinter)return localPrint();
+ if(cfg&&!cfg.main){toastMsg('✓ تم الحفظ، راح يطبع بجهاز الطابعة',3000);return}
  const h=$('rc').innerHTML;
- escpos(render1(h)).then(wsSend).then(()=>toastMsg('✓ أُرسل للطابعة',3000)).catch(e=>{toastMsg('⚠️ فشل الاتصال بخدمة الطابعة: '+e,9000);$('rc').innerHTML=h;setTimeout(localPrint,1500)})};
+ escpos(render1(h)).then(wsSend).then(()=>toastMsg('✓ أُرسل للطابعة',3000)).catch(e=>{toastMsg('⚠️ فشل الاتصال بخدمة الطابعة: '+e,9000);$('rc').innerHTML=h;if(!window.KPrinter)setTimeout(localPrint,1500)})};
 rep=function(ts){if(cfg&&!cfg.main){updO(ts,{pq:Date.now()});toastMsg('✓ اندز لجهاز الطابعة',3000)}else localRep(ts)};
 const probe=()=>{try{const p=new WebSocket('ws://127.0.0.1:40213/');p.onopen=()=>{try{p.close(1000)}catch(e){}};p.onerror=()=>{}}catch(e){}};
-if(cfg&&cfg.main){probe();setInterval(()=>{if(!document.hidden)probe()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()})}
+if(cfg&&cfg.main&&!window.KPrinter){probe();setInterval(()=>{if(!document.hidden)probe()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()})}
 const wake=()=>{if(cfg&&cfg.main&&!document.hidden)try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
 document.addEventListener('visibilitychange',wake);wake();
 const btn=document.createElement('button');btn.className='link';btn.style.marginInlineStart='16px';
@@ -370,7 +371,7 @@ btn.onclick=()=>{
  try{const port=await navigator.serial.requestPort();log('selected');
   for(const old of await serialPorts())if(old!==port&&old.forget)await old.forget();
   await serialSend(port,new Uint8Array([27,64,...new TextEncoder().encode('DIRECT PRINT OK\n\n\n\n')]));log('sent')}catch(e){log('error: '+e)}};
- $('lt').onclick=()=>{const L=$('lg');L.textContent='';const log=t=>{L.textContent+=t+'\n'};let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){log('ctor error: '+e);return}
+ $('lt').onclick=()=>{const L=$('lg');L.textContent='';const log=t=>{L.textContent+=t+'\n'};if(window.KPrinter){wsSend(new Uint8Array([27,64,...new TextEncoder().encode('TEST PRINT 123\n\n\n\n')])).then(()=>log('OK')).catch(e=>log(e));return}let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){log('ctor error: '+e);return}
  w.onopen=()=>{log('open');const d=new Uint8Array([27,64,...new TextEncoder().encode('TEST PRINT 123\n\n\n\n')]);w.send(d);log('sent '+d.length+' bytes');setTimeout(()=>{log('buffered='+w.bufferedAmount);try{w.close(1000)}catch(e){}},1500)};
  w.onmessage=e=>log('msg: '+(typeof e.data==='string'?e.data:'[binary]'));
  w.onerror=()=>log('error (cannot connect?)');w.onclose=e=>log('close code='+e.code);
