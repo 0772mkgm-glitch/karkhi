@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>كاشير الكرخي</title>
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e4ebee;--card:#fff;--tx:#0d2431;--mut:#5d7480;--ac:#0e6f7a;--ac2:#fff;--bd:#d2dde2;--hi:#ffb81c;--hi2:#3a2600;--ink:#0d2431}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07151c;--card:#102630;--tx:#eaf3f5;--mut:#8ca7b1;--ac:#2cc4cf;--ac2:#06222a;--bd:#22414d;--hi:#ffc531;--hi2:#2b1d00;--ink:#030d12}}
+:root[data-theme="dark"]{--bg:#07151c;--card:#102630;--tx:#eaf3f5;--mut:#8ca7b1;--ac:#2cc4cf;--ac2:#06222a;--bd:#22414d;--hi:#ffc531;--hi2:#2b1d00;--ink:#030d12}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+#lock{display:none;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='white' stroke-opacity='.16' stroke-width='1.2'%3E%3Crect x='9' y='9' width='26' height='26'/%3E%3Crect x='9' y='9' width='26' height='26' transform='rotate(45 22 22)'/%3E%3C/g%3E%3C/svg%3E")!important}body.asking #lock{display:flex}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Cairo",Tahoma,"Segoe UI",Arial,sans-serif;font-size:16px}
+button,input,select{font-family:inherit;touch-action:manipulation}
+button{cursor:pointer;user-select:none;transition:transform .08s}
+button:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.app{max-width:1040px;margin:auto;padding:10px;display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:800px){.app{grid-template-columns:1.5fr 1fr;align-items:start}.app>.card:last-child{position:sticky;top:10px}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:12px;box-shadow:0 10px 28px -16px rgba(13,36,49,.45)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px -2px 12px;padding:16px 18px;border-radius:16px;color:#fff;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg fill='none' stroke='white' stroke-opacity='.16' stroke-width='1.2'%3E%3Crect x='9' y='9' width='26' height='26'/%3E%3Crect x='9' y='9' width='26' height='26' transform='rotate(45 22 22)'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(135deg,#0b5560,#0e7c86)}
+.hd .ttl{font-size:28px;font-weight:900;line-height:1.1}
+.hd .sub{font-size:13px;opacity:.8;margin-top:4px}
+.hd .stamp{width:52px;height:52px;border-radius:50%;background:var(--hi);display:grid;place-items:center;font-size:26px;box-shadow:0 0 0 4px rgba(255,255,255,.22)}
+.tabs{display:flex;gap:4px;margin-bottom:10px;background:var(--bd);padding:4px;border-radius:16px}
+.tabs button{flex:1;padding:11px 6px;border-radius:12px;border:0;background:transparent;color:var(--mut);font-size:17px;font-weight:800}
+.tabs button.on{background:var(--ac);color:var(--ac2);box-shadow:0 3px 10px -3px rgba(0,0,0,.4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
+.item{min-height:84px;padding:10px 6px;border-radius:16px;border:1px solid var(--bd);border-inline-start:6px solid var(--hi);background:var(--bg);color:var(--tx);font-size:17px;font-weight:800;line-height:1.25;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.item small{display:block;color:var(--ac);font-weight:800;font-size:15px;margin-top:5px}
+.item:active{background:var(--ac);color:var(--ac2);border-color:var(--ac)}
+.item:active small{color:inherit}
+input,select{font:inherit;padding:11px 12px;border-radius:14px;border:1.5px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
+input:focus,select:focus{border-color:var(--ac)}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed var(--bd)}
+.row .n{flex:1;font-weight:700}.row .n small{color:var(--mut);display:block;font-weight:400}
+.q{display:flex;align-items:center;gap:8px}
+.q b{min-width:22px;text-align:center;font-size:18px}
+.q button{width:40px;height:40px;border-radius:50%;border:0;background:var(--bd);color:var(--tx);font-size:22px;font-weight:800;line-height:1}
+.q button:last-child{background:var(--ac);color:var(--ac2)}
+.tot{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;padding:14px 18px;margin:12px 0;border-radius:16px;background:var(--ink);color:#fff}
+.tot #total{font-size:30px;font-weight:900;color:var(--hi)}
+.act{display:flex;gap:8px}
+.act button{flex:1;padding:16px;border-radius:16px;border:0;font-size:19px;font-weight:900}
+.p{flex:2!important;background:var(--hi);color:var(--hi2);box-shadow:0 4px 0 rgba(0,0,0,.22)}.c{background:var(--bd);color:var(--tx)}
+.link{background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:9px 14px;color:var(--tx);font-size:14px;font-weight:700;margin-top:14px}
+.modal{position:fixed;inset:0;background:#031018b0;backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal.on{display:flex}.modal .card{width:100%;max-width:440px;max-height:90vh;overflow:auto;border-radius:22px}
+.modal.on .card{animation:pop .16s ease-out}
+@keyframes pop{from{transform:scale(.94) translateY(8px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.modal.on .card{animation:none}button{transition:none}}
+.modal h3{margin:0 0 12px;font-size:20px;font-weight:900}
+.opt{display:block;width:100%;margin-bottom:8px;padding:15px;border-radius:14px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:17px;font-weight:800}
+#rc{display:none}
+#kscr{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:env(safe-area-inset-top,0px) 10px env(safe-area-inset-bottom,0px)}
+#kscr.on{display:block}
+#ksnd{background:var(--hi);color:var(--hi2);text-align:center;font-weight:900;padding:12px;border-radius:14px;margin-bottom:10px;font-size:17px}
+.kb{position:sticky;top:0;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;border-radius:0 0 16px 16px;margin:0 -10px 10px;font-size:20px;font-weight:900}
+.kb span{color:var(--hi);font-size:17px;flex:1;text-align:center}
+.kb button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:18px}
+.kt{background:#f3dfc1;color:#34210f;border-radius:16px;padding:12px 14px;margin-bottom:10px;border:2px solid #d9b57e;font-size:18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kt{background:#e3cca7;border-color:#c49c60}:root:not([data-theme="light"]) .kt.rd{background:#dfe7ea;border-color:#b9c6cc}}
+:root[data-theme="dark"] .kt{background:#e3cca7;border-color:#c49c60}:root[data-theme="dark"] .kt.rd{background:#dfe7ea;border-color:#b9c6cc}
+.kt.rd{background:#f7f9fa;color:#46586a;border-color:#d6dee2}
+.kt .kh{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:6px;border-bottom:1px dashed rgba(0,0,0,.25);padding-bottom:6px}
+.kt .kh .ktm{font-size:20px;font-weight:900;opacity:1;white-space:nowrap;color:#8a4a0c}.kt.rd .kh .ktm{color:#1f7a45}.ksm{font-size:14px;opacity:.7;margin-bottom:4px}.ksec{font-size:19px;font-weight:900;margin:14px 2px 8px}.kemp{text-align:center;color:var(--mut);margin:6px 0 10px}.kt.late{border-color:#dc2626;border-width:3px}.kt.late .ktm{color:#b91c1c}
+.ki{padding:4px 0;font-weight:800;font-size:26px;line-height:1.35}.kno{margin-top:6px;font-weight:700}.kok{margin-top:6px;font-weight:900;color:#16a34a}
+@media print{#kscr{display:none!important}}
+@media print{
+ @page{size:58mm auto;margin:0}
+ body>*:not(#rc){display:none!important}
+ #rc{display:block;width:100%;margin:0;padding:0;box-sizing:border-box;color:#000;background:#fff;font-size:22px;font-weight:700;line-height:1.35;font-family:Tahoma,Arial,sans-serif}
+ #rc h2,#rc .c{text-align:center;margin:2px 0}
+ #rc h2{font-size:32px;font-weight:900}
+ #rc table{width:100%;border-collapse:collapse}
+ #rc td{padding:2px 0;border-bottom:1px dashed #000}
+ #rc .t{font-size:28px;font-weight:900;margin-top:6px;display:flex;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<div id="lock" style="position:fixed;inset:0;z-index:50;background:var(--bg);align-items:center;justify-content:center;padding:16px"><div class="card" style="width:100%;max-width:300px;text-align:center"><h2 style="margin:0 0 2px">🔒 مطعم الكرخي</h2><div style="color:var(--mut);font-size:13px;margin-bottom:10px">من اخراج الغالي يلغالي</div><input id="pin" type="password" inputmode="numeric" placeholder="ادخل الرمز" style="text-align:center;font-size:20px;margin-bottom:8px"><div id="pinmsg" style="color:#dc2626;min-height:20px;margin-bottom:6px"></div><button class="opt" id="pinbtn" style="background:var(--ac);color:var(--ac2);margin:0">دخول</button><button class="opt" id="pincl" style="background:var(--bd);margin:8px 0 0">إلغاء</button></div></div>
+<div class="app">
+ <div class="card">
+  <div class="hd"><div><div class="ttl">مطعم الكرخي</div><div class="sub">من اخراج الغالي يلغالي</div></div><div class="stamp">🍳</div></div><div class="tabs" id="tabs"></div>
+  <div id="warn" style="color:#dc2626;font-weight:700;display:none;margin-bottom:8px"></div><select id="tbl" style="margin-bottom:8px"><option value="">اختر الطاولة</option><option>الطاولة اللي يم باب المطعم</option><option>الطاولة اللي يم التزكا</option><option>الطاولة اللي يم البراد</option><option>الطاولة الأخيرة</option><option>طاولة أنور</option><option>الطاولة اللي كبال السبلت ورا طاولة أنور</option><option>طاولة بره جهة المخبز</option><option>طاولة بره جهة السيد</option></select><input id="ref" placeholder="" style="margin-bottom:8px">
+  <div class="tabs" id="cats"></div><div class="grid" id="menu"></div>
+  <button class="link" id="hist">📋 سجل الطلبات</button><button class="link" id="acc" style="margin-inline-start:16px">💰 غير المستلم اليوم</button><button class="link" id="debt" style="margin-inline-start:16px">📕 الديون</button><button class="link" id="kbtn" style="margin-inline-start:16px">👨‍🍳 المطبخ</button>
+ </div>
+ <div class="card">
+  <div id="cart"></div>
+  <input id="note" placeholder="📝 ملاحظة (اختياري)" style="margin:8px 0"><div class="tot"><span>المجموع</span><span id="total">0</span></div>
+  <div class="act"><button class="c" id="clr">إلغاء</button><button class="p" id="prt">ارسال</button></div><div id="lastord" style="margin-top:12px"></div>
+ </div>
+</div>
+
+<div class="modal" id="md"><div class="card"><h3 id="mt"></h3><div id="mo"></div><button class="opt" id="mx" style="background:var(--bd)">إغلاق</button></div></div>
+
+<div id="kscr"><div class="kb"><b>👨‍🍳 المطبخ</b><span id="kn"></span><button id="kx">✕</button></div><div id="ksnd" onclick="kSnd()">🔔 اضغط هنا لتفعيل الصوت</div><div id="kl"></div></div>
+<div id="rc"></div>
+
+<script>
+const RICE=["ابيض","باقلاء","برياني"],SOUP=["يابسه","اسود","قيمه","بانيه","سبيناغ","بتيته","شجر","يخني باقلاء"],QL=["تكلا","شوي","سلك"];
+const R={t:"التمن",o:RICE},S={t:"المرق",o:SOUP},Q={t:"النوع",o:QL},N={t:"الحجم",o:["نفر","نص نفر"]};
+const CATS=[["b","ريوك"],["l","غده"]];
+const MENU=[
+ {n:"طلب خاص",p:0,sp:1,c:"*"},
+ {n:"مخلمة",p:0,c:"b"},{n:"باقلاء",p:0,c:"b",st:[{t:"النوع",o:["دهن عادي","دهن حر"]}]},
+ {n:"باسطرمة",p:0,c:"b"},{n:"عروگ وبيض",p:0,c:"b"},{n:"بيض ولحم",p:0,c:"b"},
+ {n:"حميسة",p:0,c:"b"},{n:"بيض وبطاطا",p:0,c:"b"},{n:"بيض وطماطة",p:0,c:"b"},{n:"كبة",p:0,c:"b"},
+ {n:"بيض وبصل",p:0,c:"b"},{n:"نفر بيض عيون",p:0,c:"b"},{n:"نفر بيض خبط",p:0,c:"b"},
+ {n:"قوزي",p:0,c:"l",st:[N,R,S]},{n:"تشريب لحم",p:0,c:"l",st:[N,R,S]},{n:"دليميه لحم",p:0,c:"l",st:[N,R,S]},
+ {n:"دجاجه ام ال15",p:0,c:"l",st:[R,S]},{n:"دجاجه ام 20",p:0,c:"l",st:[R,S]},{n:"نص دجاج ع التمن",p:0,c:"l",st:[R,S]},
+ {n:"ربع ع التمن",p:0,c:"l",st:[Q,R,S]},{n:"ربع مكحل",p:0,c:"l",st:[Q,R,S]},{n:"ربع ناشف",p:0,c:"l",st:[Q,R,S]},
+ {n:"سمج",p:0,c:"l",st:[R,S]},{n:"تشريب اجنحه",p:0,c:"l",st:[R]},{n:"تشريب دجاج",p:0,c:"l",st:[Q,R,S]},
+ {n:"تمن ومرق",p:0,c:"l",st:[R,S]}
+];
+const TYPES=[["hall","صالة"],["take","سفري"],["tray","صواني"]];
+let type="hall",cat="b",sel=[],cart=[],edit=false,prices={},seq=1;
+const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+prices=st.get("prices2",{});seq=st.get("seq",1);
+const $=id=>document.getElementById(id);
+const price=m=>prices[m.n]??m.p;
+const fmt=n=>n.toLocaleString("en-US");
+
+function tabs(){
+ $("tabs").innerHTML=TYPES.filter(t=>!(location.hash==="#take"&&t[0]==="hall")).map(([k,l])=>`<button class="${k===type?"on":""}" onclick="setType('${k}')">${l}</button>`).join("");
+ $("warn").style.display="none";$("tbl").style.display=type==="hall"?"block":"none";$("ref").style.display=type==="hall"?"none":"block";$("ref").placeholder=type==="take"?"اسم الزبون / رقم الهاتف":"اسم الزبون / العنوان";
+}
+function setType(k){type=k;tabs()}
+function menu(){
+ $("cats").innerHTML=CATS.map(([k,l])=>`<button class="${k===cat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
+ $("menu").innerHTML=MENU.map((m,i)=>m.c==="*"||m.c===cat?`<button class="item" onclick="tap(${i})">${m.n}<small>${price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;"}</small></button>`:"").join("");
+}
+function setCat(k){cat=k;menu()}
+let ms=[];
+function tgS(i,j){const p=ms.indexOf(j);if(p>=0)ms.splice(p,1);else{if(ms.length>=2)ms.shift();ms.push(j)}step(i)}
+function tap(i){
+ const m=MENU[i];
+ if(m.sp){$("mt").textContent="طلب خاص";$("mo").innerHTML='<input id="spt" placeholder="اكتب الطلب هنا" style="margin-bottom:8px"><button class="opt" style="background:var(--ac);color:var(--ac2)" onclick="addSp()">إضافة</button>';$("md").classList.add("on");setTimeout(()=>$("spt").focus(),50);return}
+ if(edit){askPrice(i);return}
+ if(m.st){sel=[];ms=[];step(i);return}
+ add(i,"");
+}
+function step(i){
+ const m=MENU[i],k=sel.length;
+ if(k>=m.st.length){add(i,sel.map((j,x)=>Array.isArray(j)?j.map(y=>m.st[x].o[y]).join(" + "):m.st[x].o[j]).join(" - "));return}
+ $("mt").textContent=m.n+" — "+m.st[k].t+(m.st[k]===S?" (واحد أو اثنين)":"");
+ $("mo").innerHTML=(m.st[k]===S?m.st[k].o.map((o,j)=>`<button class="opt" style="${ms.includes(j)?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" onclick="tgS(${i},${j})">${ms.includes(j)?"✓ ":""}${o}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
+ $("md").classList.add("on");
+}
+function addSp(){
+ const t=$("spt").value.trim().replace(/</g,"&lt;");if(!t)return;
+ cart.push({name:"✍️ "+t,pr:0,q:1});$("md").classList.remove("on");render();
+}
+function add(i,s){
+ $("md").classList.remove("on");
+ const m=MENU[i],name=m.n+(s?" - "+s:""),pr=price(m);
+ const x=cart.find(c=>c.name===name);
+ x?x.q++:cart.push({name,pr,q:1});
+ render();
+}
+function ch(i,d){cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);render()}
+const sum=()=>cart.reduce((a,c)=>a+c.pr*c.q,0);
+function render(){
+ $("cart").innerHTML=cart.length?cart.map((c,i)=>`<div class="row"><div class="n">${c.name}<small>${c.pr?fmt(c.pr):""}</small></div><div class="q"><button onclick="ch(${i},-1)">−</button><b>${c.q}</b><button onclick="ch(${i},1)">+</button></div><b style="min-width:60px;text-align:left">${c.pr?fmt(c.pr*c.q):""}</b></div>`).join(""):'<p style="color:var(--mut);text-align:center">لا توجد أصناف</p>';
+ $("total").textContent=fmt(sum());
+}
+function lastO(){const o=getO().slice().sort((a,b)=>b.ts-a.ts)[0],e=$('lastord');if(!o){e.innerHTML='';return}const d=new Date(o.ts),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),L=(TYPES.find(y=>y[0]===kf(o))||[])[1]||o.l;e.innerHTML=`<div style="background:var(--bg);border:1px solid var(--bd);border-inline-start:6px solid var(--hi);border-radius:14px;padding:10px 12px"><div style="font-size:13px;color:var(--mut);margin-bottom:2px">آخر طلب · #${o.id} · ${t}</div><b>${esc(L)}${o.r?' - '+esc(o.r):''}</b>${itm(o)}</div>`}
+function refv(){return type==="hall"?$("tbl").value:$("ref").value}
+function reset(){cart=[];$("ref").value="";$("tbl").value="";$("note").value="";render();lastO()}
+$("clr").onclick=()=>{if(!cart.length)return reset();ask("إلغاء الطلب","إلغاء الطلب الحالي؟",()=>{$("md").classList.remove("on");reset()})};
+$("mx").onclick=()=>$("md").classList.remove("on");
+$("prt").onclick=()=>{
+ if(!cart.length)return;if(!refv().trim()){const w=$("warn");w.textContent=type==="hall"?"⚠️ اختر الطاولة قبل الارسال":"⚠️ اكتب اسم الزبون قبل الارسال";w.style.display="block";(type==="hall"?$("tbl"):$("ref")).focus();window.scrollTo(0,0);return}
+ const l=TYPES.find(t=>t[0]===type)[1],d=new Date();
+ $("rc").innerHTML=`<h2>مطعم الكرخي</h2><div class="c">طلب رقم ${seq} - ${l}</div><div class="c">${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>${refv()?`<div class="c"><b>${refv()}</b></div>`:""}<hr><table>${cart.map(c=>`<tr><td>${c.name}</td><td>${c.q}×</td><td style="text-align:left">${c.pr?fmt(c.pr*c.q):""}</td></tr>`).join("")}</table>${$("note").value.trim()?`<div class="c" style="margin-top:6px"><b>ملاحظة: ${esc($("note").value.trim())}</b></div>`:""}${sum()?`<div class="t"><span>المجموع</span><span>${fmt(sum())}</span></div>`:""}<div class="c" style="margin-top:8px">شكراً لزيارتكم</div>`;
+ seq++;st.set("seq",seq);saveOrder(l,refv());
+ doPrint();
+ reset();
+};
+let DB=null,ORD=[];
+const getO=()=>DB?ORD:st.get("orders",[]);
+function saveOrder(l,r){const x={id:seq-1,ts:Date.now(),k:type,l,r,t:sum(),note:$("note").value.trim(),items:cart.map(c=>({name:c.name,pr:c.pr,q:c.q})),h:$("rc").innerHTML};if(type!=="hall")x.paid=false;const o=st.get("orders",[]);o.push(x);st.set("orders",o);if(DB){DB.collection("orders").doc(String(x.ts)).set(x).catch(()=>{});ORD=ORD.concat([x])}}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+let hf="hall",hd=new Date();
+function setHf(k){hf=k;hist()}
+function setDay(n){hd=new Date(hd.getFullYear(),hd.getMonth(),hd.getDate()+n);hist()}
+function pickDay(v){if(!v)return;hd=new Date(v+"T00:00:00");hist()}
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function hist(){
+ const kf=x=>x.k||(TYPES.find(t=>t[1]===x.l)||[])[0],dd=hd.toDateString(),isT=dd===new Date().toDateString();
+ const day=getO().filter(x=>new Date(x.ts).toDateString()===dd).sort((a,b)=>a.ts-b.ts);
+ const o=day.filter(x=>kf(x)===hf),tot=o.reduce((a,x)=>a+x.t,0),un=o.filter(x=>x.paid===false).reduce((a,x)=>a+x.t,0);
+ $("mt").textContent="سجل الطلبات";
+ const nb="padding:8px 12px;font-size:14px;width:auto;margin:0";
+ $("mo").innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button class="opt" style="${nb}" onclick="setDay(-1)">السابق</button><input type="date" value="${ymd(hd)}" onchange="pickDay(this.value)" style="flex:1;min-width:0"><button class="opt" style="${nb}" onclick="setDay(1)">التالي</button></div>${isT?"":`<button class="opt" style="padding:8px;font-size:14px" onclick="hd=new Date();hist()">رجوع لليوم</button>`}<div class="tabs">${TYPES.map(([k,l])=>`<button class="${k===hf?"on":""}" style="padding:8px;font-size:14px" onclick="setHf('${k}')">${l} (${day.filter(x=>kf(x)===k).length})</button>`).join("")}</div><div style="margin-bottom:8px">${isT?"اليوم":hd.toLocaleDateString("en-GB")} · طلبات ${TYPES.find(t=>t[0]===hf)[1]}: <b>${o.length}</b> · المجموع: <b>${fmt(tot)}</b>${hf!=="hall"&&un?` · غير مستلم: <b style="color:#dc2626">${fmt(un)}</b>`:""}</div>`+(o.length?o.slice().reverse().map(x=>{const d=new Date(x.ts);return `<div class="row" style="align-items:flex-start"><div class="n"><b>#${x.id} ${x.l}${x.r?" - "+esc(x.r):""}</b><small>${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${x.t?" · "+fmt(x.t):""}</small><div style="font-size:14px;margin-top:4px">${(x.items||[]).map(i=>`${i.q}× ${i.name}`).join("<br>")}</div>${x.note?`<div style="font-size:14px;margin-top:4px;color:var(--mut)">📝 ${esc(x.note)}</div>`:""}${x.paid!==undefined?payRow(x,"h"):""}</div><div class="q"><button onclick="rep(${x.ts})">🖨</button><button onclick="del(${x.ts})">🗑</button></div></div>`}).join(""):'<p style="color:var(--mut);text-align:center">لا توجد طلبات في هذا اليوم</p>')+'<div style="height:8px"></div>';
+ $("md").classList.add("on");
+}
+function histOld(){
+ const o=getO().slice().sort((a,b)=>a.ts-b.ts),td=new Date().toDateString();
+ const today=o.filter(x=>new Date(x.ts).toDateString()===td);
+ $("mt").textContent="سجل الطلبات";
+ $("mo").innerHTML=`<div style="margin-bottom:8px">طلبات اليوم: <b>${today.length}</b> · المجموع: <b>${fmt(today.reduce((a,x)=>a+x.t,0))}</b></div>`+(o.length?o.slice().reverse().map(x=>{const d=new Date(x.ts);return `<div class="row"><div class="n">#${x.id} ${x.l}${x.r?" - "+esc(x.r):""}<small>${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${x.t?" · "+fmt(x.t):""}</small></div><div class="q"><button onclick="rep(${x.ts})">🖨</button><button onclick="del(${x.ts})">🗑</button></div></div>`}).join(""):'<p style="color:var(--mut);text-align:center">لا توجد طلبات محفوظة</p>')+'<div style="height:8px"></div>';
+ $("md").classList.add("on");
+}
+
+function updO(ts,p){const o=st.get("orders",[]),i=o.findIndex(x=>x.ts===ts);if(i>=0){o[i]={...o[i],...p};st.set("orders",o)}let x=null;const j=ORD.findIndex(y=>y.ts===ts);if(j>=0)x=ORD[j]=Object.assign({},ORD[j],p);if(DB){if(!x&&i>=0){x=o[i];ORD.push(x)}if(x)DB.collection("orders").doc(String(ts)).set(x).catch(()=>{})}}
+const itm=x=>x.items&&x.items.length?'<div style="font-size:14px;margin-top:4px;line-height:1.6;color:var(--tx)">'+x.items.map(i=>(i.q>1?i.q+'× ':'')+i.name).join('<br>')+'</div>':'';
+function payRow(x,from){const b=x.paid?'<span style="color:#16a34a;font-weight:700">✅ مستلم</span>':'<span style="color:#dc2626;font-weight:700">❌ غير مستلم</span>';return `<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${b}<button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'${from}')">${x.paid?"تراجع":"استلمت الحساب"}</button></div>`}
+function togPaid(ts,from){const x=getO().find(o=>o.ts===ts);if(!x)return;updO(ts,x.paid?{paid:false,pts:null}:{paid:true,pts:Date.now()});from==="a"?acc():from==="d"?debts():hist()}
+const kf=x=>x.k||(TYPES.find(t=>t[1]===x.l)||[])[0];
+let af="take";
+const PT=TYPES.filter(t=>t[0]!=="hall");
+function setAf(k,f){af=k;f==="d"?debts():acc()}
+function afTabs(list,f){return `<div class="tabs">${PT.map(([k,l])=>{const a=list.filter(x=>kf(x)===k);return `<button class="${k===af?"on":""}" style="padding:8px;font-size:14px" onclick="setAf('${k}','${f}')">${l} (${a.length})<br><small>${fmt(a.reduce((s,x)=>s+x.t,0))}</small></button>`}).join("")}</div>`}
+function debts(){
+ const sd=new Date().setHours(0,0,0,0),all=getO().filter(x=>x.paid===false&&x.ts<sd),un=all.filter(x=>kf(x)===af).sort((a,b)=>a.ts-b.ts),tu=un.reduce((a,x)=>a+x.t,0),L=PT.find(t=>t[0]===af)[1];
+ $("mt").textContent="الديون";
+ const days=[...new Set(un.map(x=>new Date(x.ts).toDateString()))];
+ $("mo").innerHTML=afTabs(all,"d")+`<div style="margin-bottom:10px">ديون ${L}: <b style="color:#dc2626">${fmt(tu)}</b> · ${un.length} طلب</div>`+(un.length?days.map(dn=>{const l=un.filter(x=>new Date(x.ts).toDateString()===dn);return `<div style="font-weight:800;margin:10px 0 2px;display:flex;justify-content:space-between"><span>${new Date(l[0].ts).toLocaleDateString("en-GB")}</span><span style="color:#dc2626">${fmt(l.reduce((a,x)=>a+x.t,0))}</span></div>`+l.map(x=>`<div class="row"><div class="n"><b>${esc(x.r||x.l)}</b><small>${new Date(x.ts).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${fmt(x.t)}</small>${itm(x)}</div><button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'d')">استلمت</button></div>`).join("")}).join(""):'<p style="color:#16a34a;text-align:center;font-weight:700">✅ ماكو ديون</p>');
+ $("md").classList.add("on");
+}
+function acc(){
+ const sd=new Date().setHours(0,0,0,0),all=getO().filter(x=>x.paid===false&&x.ts>=sd),un=all.filter(x=>kf(x)===af).sort((a,b)=>a.ts-b.ts),tu=un.reduce((a,x)=>a+x.t,0),L=PT.find(t=>t[0]===af)[1];
+ $("mt").textContent="الحسابات غير المستلمة";
+ $("mo").innerHTML=afTabs(all,"a")+`<div style="margin-bottom:10px">غير المستلم (${L}): <b style="color:#dc2626">${fmt(tu)}</b> · ${un.length} طلب</div>`+(un.length?un.map(x=>{const d=new Date(x.ts);return `<div class="row"><div class="n"><b>${esc(x.r||x.l)}</b><small>${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${fmt(x.t)}</small>${itm(x)}</div><button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'a')">استلمت</button></div>`}).join(""):'<p style="color:#16a34a;text-align:center;font-weight:700">✅ كل حسابات '+L+' اليوم مستلمة</p>');
+ $("md").classList.add("on");
+}
+function ask(t,msg,ok){$("mt").textContent=t;$("mo").innerHTML=`<p style="margin:0 0 12px;font-size:17px">${msg}</p><button class="opt" id="yes" style="background:#dc2626;color:#fff">نعم</button>`;$("md").classList.add("on");$("yes").onclick=ok}
+function askPrice(i){const m=MENU[i];$("mt").textContent="السعر الجديد لـ "+m.n;$("mo").innerHTML=`<input id="pv" type="number" inputmode="numeric" value="${price(m)}" style="margin-bottom:8px"><button class="opt" id="pok" style="background:var(--ac);color:var(--ac2)">حفظ</button>`;$("md").classList.add("on");$("pok").onclick=()=>{const v=$("pv").value;if(v!==""&&+v>=0){prices[m.n]=+v;st.set("prices2",prices);menu();render()}$("md").classList.remove("on")};setTimeout(()=>$("pv").select(),50)}
+function kit(){const sd=new Date().setHours(0,0,0,0),now=Date.now(),l=getO().filter(x=>x.ts>=sd&&(!x.rdy||!x.rts||now-x.rts<600000)).sort((a,b)=>a.ts-b.ts);const nw=l.filter(x=>!x.rdy&&!kSeen.has(x.ts)&&now-x.ts<90000);l.forEach(x=>kSeen.add(x.ts));if(nw.length&&kAc)kSnd();$('ksnd').style.display=kAc?'none':'block';const A=l.filter(x=>!x.rdy),B=l.filter(x=>x.rdy).sort((a,b)=>(b.rts||0)-(a.rts||0));$('kn').textContent=A.length?A.length+' بالانتظار':'كلشي جاهز ✓';const tile=x=>{const d=new Date(x.ts),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),L=(TYPES.find(y=>y[0]===kf(x))||[])[1]||x.l,m=Math.max(0,Math.floor(((x.rdy&&x.rts?x.rts:now)-x.ts)/60000)),late=!x.rdy&&m>=10;return `<div class="kt${x.rdy?' rd':''}${late?' late':''}" onclick="kRdy(${x.ts})"><div class="kh"><b>${esc(L)}${x.r?' - '+esc(x.r):''}</b><span class="ktm">${x.rdy?'✓ جاهز بعد ':'⏱ '}${m} د</span></div><div class="ksm">#${x.id} · ${t}</div>${(x.items||[]).map(i=>`<div class="ki"><b>${i.q}×</b> ${i.name}</div>`).join('')}${x.note?`<div class="kno">📝 ${esc(x.note)}</div>`:''}</div>`};$('kl').innerHTML=`<div class="ksec">🆕 الطلبات الجديدة (${A.length})</div>`+(A.length?A.map(tile).join(''):'<p class="kemp">ماكو طلبات جديدة</p>')+`<div class="ksec">✅ الطلبات اللي تم تجهيزها (${B.length})</div>`+(B.length?B.map(tile).join(''):'<p class="kemp">ماكو</p>')}
+function kRdy(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;updO(ts,x.rdy?{rdy:false,rts:null}:{rdy:true,rts:Date.now()});kit()}
+let kAc=null,kSeen=new Set();
+setInterval(()=>{if($('kscr').classList.contains('on'))kit()},10000);
+function kSnd(){try{kAc=kAc||new(window.AudioContext||window.webkitAudioContext)();if(kAc.state==='suspended')kAc.resume();$('ksnd').style.display='none';const c=kAc.createDynamicsCompressor(),m=kAc.createGain();m.gain.value=1;c.connect(m);m.connect(kAc.destination);for(let i=0;i<8;i++){const t=kAc.currentTime+i*.45,o=kAc.createOscillator(),g=kAc.createGain();o.type='square';o.frequency.value=i%2?1000:1400;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.01);g.gain.setValueAtTime(.9,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+.4);o.connect(g);g.connect(c);o.start(t);o.stop(t+.42)}}catch(e){}}
+function kOpen(){try{sessionStorage.removeItem("ok")}catch(e){}location.hash="#kitchen";try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}$('kscr').classList.add('on');kit()}
+function rcToImg(){const rc=$('rc'),W=576,P=34,H=7000,cv=document.createElement('canvas'),ctx=cv.getContext('2d'),rows=[];
+rc.childNodes.forEach(n=>{if(n.nodeType!==1)return;const g=n.tagName;
+if(g==='H2')rows.push({k:'t',x:n.textContent,s:56,b:1,f:1});
+else if(g==='HR')rows.push({k:'h'});
+else if(g==='TABLE')n.querySelectorAll('tr').forEach(r=>{const c=r.children;rows.push({k:'i',n:c[0].textContent,q:c[1]?c[1].textContent:'',p:c[2]?c[2].textContent:''})});
+else if(n.classList.contains('t'))rows.push({k:'T',a:n.children[0].textContent,b:n.children[1]?n.children[1].textContent:''});
+else{const th=/شكراً/.test(n.textContent),bb=!!n.querySelector('b');rows.push({k:'t',x:n.textContent,s:th?42:bb?42:36,b:(th||bb)?1:0,f:th?1:0})}});
+cv.width=W;cv.height=H;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#000';ctx.strokeStyle='#000';ctx.direction='rtl';ctx.textBaseline='top';
+const F=(s,b)=>(b?'800 ':'600 ')+s+'px Cairo,Tahoma,Arial,sans-serif';
+const wrap=(t,m)=>{const ws=t.split(/\s+/),ls=[];let cur='';ws.forEach(w=>{const x=cur?cur+' '+w:w;if(ctx.measureText(x).width>m&&cur){ls.push(cur);cur=w}else cur=x});if(cur)ls.push(cur);return ls};
+const rr=(x,v,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,v);ctx.arcTo(x+w,v,x+w,v+h,r);ctx.arcTo(x+w,v+h,x,v+h,r);ctx.arcTo(x,v+h,x,v,r);ctx.arcTo(x,v,x+w,v,r);ctx.closePath()};
+const dash=v=>{for(let x=P;x<W-P-8;x+=18)ctx.fillRect(x,v,10,5);return v+24};
+let y=dash(16)+8;
+rows.forEach(r=>{
+if(r.k==='t'){ctx.font=F(r.s,r.b);ctx.textAlign='center';
+if(r.f){const hh=Math.round(r.s*1.35)+44;ctx.lineWidth=6;rr(P,y,W-2*P,hh,26);ctx.stroke();ctx.lineWidth=2;rr(P+12,y+12,W-2*P-24,hh-24,16);ctx.stroke();ctx.fillText(r.x,W/2,y+Math.round((hh-r.s)/2)+2);y+=hh+26}
+else{wrap(r.x,W-2*P).forEach(l=>{ctx.fillText(l,W/2,y);y+=Math.round(r.s*1.6)});y+=4}}
+else if(r.k==='h'){ctx.fillRect(P,y+4,W-2*P,3);y+=18}
+else if(r.k==='i'){ctx.font=F(44,1);const pw=r.p?ctx.measureText(r.p).width+18:0,qw=ctx.measureText(r.q).width+18;const ls=wrap(r.n,W-2*P-pw-qw);const y0=y;ctx.textAlign='right';ls.forEach(l=>{ctx.fillText(l,W-P,y);y+=Math.round(44*1.6)});ctx.textAlign='left';ctx.fillText(r.p,P,y0);ctx.fillText(r.q,P+pw,y0);ctx.fillRect(P,y+2,W-2*P,2);y+=20}
+else if(r.k==='T'){ctx.font=F(54,1);ctx.textAlign='right';ctx.fillText(r.a,W-P,y);ctx.textAlign='left';ctx.fillText(r.b,P,y);y+=90}});
+y=dash(y+6);y=dash(y+6);
+const o=document.createElement('canvas');o.width=W;o.height=y+130;const oc=o.getContext('2d');oc.fillStyle='#fff';oc.fillRect(0,0,W,o.height);oc.drawImage(cv,0,0);
+rc.innerHTML='<img alt="" style="width:100%;display:block" src="'+o.toDataURL('image/png')+'">'}
+function toastMsg(t,ms){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;background:#0d2431;color:#fff;border:2px solid #ffb81c;border-radius:14px;padding:14px 16px;font-weight:800;font-size:17px;text-align:center';document.body.appendChild(e)}e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},ms)}
+function doPrint(){toastMsg('✓ تم حفظ الطلب',3000);try{rcToImg()}catch(e){}let ok=false;const f=()=>{ok=true};window.addEventListener('beforeprint',f,{once:true});try{window.print()}catch(e){}
+setTimeout(()=>{window.removeEventListener('beforeprint',f);if(ok)return;let w=null;try{w=window.open('','_blank')}catch(e){}
+if(w&&w.document){w.document.write('<!doctype html><html dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:58mm auto;margin:0}body{margin:0;padding:2mm;font:13px Tahoma,Arial,sans-serif;color:#000}h2,.c{text-align:center;margin:2px 0}table{width:100%;border-collapse:collapse}td{padding:2px 0;border-bottom:1px dashed #000}.t{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-top:6px}</style><body>'+$('rc').innerHTML);w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},500)}
+else toastMsg('الطباعة ما انفتحت. اضغط ⋮ ثم مشاركة ثم طباعة',20000)},1500)}
+function rep(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;$("rc").innerHTML=x.h;doPrint()}
+function del(ts){ask("حذف الطلب","حذف هذا الطلب من السجل؟",()=>{st.set("orders",st.get("orders",[]).filter(o=>o.ts!==ts));if(DB){ORD=ORD.filter(o=>o.ts!==ts);DB.collection("orders").doc(String(ts)).delete().catch(()=>{})}hist()})}
+(window.claude?claude.use("db"):Promise.resolve(null)).then(d=>{if(!d)return;DB=d;let first=true;d.collection("orders").onSnapshot(s=>{ORD=s.docs.map(x=>x.data());if(first){first=false;const have=new Set(ORD.map(o=>o.ts));st.get("orders",[]).forEach(o=>{if(!have.has(o.ts)){d.collection("orders").doc(String(o.ts)).set(o).catch(()=>{});ORD.push(o)}})}const m=Math.max(0,...ORD.map(o=>o.id||0));if(m+1>seq){seq=m+1;st.set("seq",seq)}if($("kscr").classList.contains("on"))kit();lastO();if($("md").classList.contains("on")){if($("mt").textContent==="سجل الطلبات")hist();else if($("mt").textContent==="الحسابات غير المستلمة")acc();else if($("mt").textContent==="الديون")debts()}},()=>{})}).catch(()=>{});
+$("tbl").onchange=$("ref").oninput=()=>{$("warn").style.display="none"};
+$("acc").onclick=()=>gate(()=>{af="take";acc()});$("kbtn").onclick=kOpen;$("kx").onclick=()=>gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}$("kscr").classList.remove("on");location.hash=""},H0);if(location.hash==="#kitchen")kOpen();$("debt").onclick=()=>gate(()=>{af="take";debts()});
+const H="61172e08f8b84d0a47e99335dad6f377ea2914ff1e39f5af850cec0d1d9d1e3d";
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+let gateFn=null,curH=H;const H0="dcfd8f6c5461fed9fc14e539900f4c796c3c1e844460dd809e92b7b7c4914961";
+function gate(fn,h,c){gateFn=fn;curH=h||H;$("pincl").style.display=c===false?"none":"block";$("pin").value="";$("pinmsg").textContent="";document.body.classList.add("asking");setTimeout(()=>$("pin").focus(),50)}
+async function tryPin(){let ok=false;try{ok=(await sha("kh|"+$("pin").value))===curH}catch(e){}if(ok){document.body.classList.remove("asking");const f=gateFn;gateFn=null;if(f)f()}else{$("pinmsg").textContent="الرمز غير صحيح";$("pin").value=""}}
+$("pinbtn").onclick=tryPin;$("pin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
+if(location.hash!=="#kitchen")try{if(sessionStorage.getItem("ok")!=="1")gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}},H0,false)}catch(e){gate(null,H0,false)}
+$("pincl").onclick=()=>{gateFn=null;document.body.classList.remove("asking")};
+$("hist").onclick=()=>gate(()=>{hd=new Date();hist()});
+if(location.hash==="#take")type="take";tabs();menu();render();lastO();
+</script>
+</body>
+</html>
