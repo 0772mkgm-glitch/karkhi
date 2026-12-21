@@ -180,9 +180,36 @@ $("prt").onclick=()=>{
  doPrint();
  reset();
 };
+function fbDB(){
+ const cfg=st.get('link',null);if(!cfg)return Promise.resolve(null);
+ return sha('link|'+cfg.code).then(h=>{
+  const base='https://karkhi-default-rtdb.firebaseio.com/k/'+h.slice(0,40)+'/orders';
+  let cache=st.get('fbc',{}),cb=null,busy=false,timer=0;
+  const view=()=>{const v={...cache},p=st.get('fbo',{});for(const k in p){if(p[k])v[k]=p[k];else delete v[k]}return v};
+  const emit=()=>{clearTimeout(timer);timer=setTimeout(()=>{const v=Object.values(view()).filter(o=>o&&o.ts);if(cb)cb({docs:v.map(o=>({data:()=>o}))});if(window.printQueue)printQueue(v)},100)};
+  const seen=ids=>st.set('seen',[...new Set(st.get('seen',[]).concat(ids))].slice(-3000));
+  async function flush(){if(busy)return;busy=true;
+   try{const p=st.get('fbo',{});for(const k in p){
+     const r=await fetch(base+'/'+k+'.json',p[k]?{method:'PUT',body:JSON.stringify(p[k])}:{method:'DELETE'});
+     if(!r.ok)throw r.status;
+     const now=st.get('fbo',{});if(JSON.stringify(now[k])===JSON.stringify(p[k])){delete now[k];st.set('fbo',now)}
+     if(p[k]){cache[k]=p[k];seen([+k])}else delete cache[k];st.set('fbc',cache)}}
+   catch(e){toastMsg(e===401||e===403?'⚠️ قاعدة البيانات رافضة. تأكد من Rules':'⚠️ ماكو اتصال. الطلب محفوظ وراح يندز',5000)}
+   busy=false}
+  const put=(path,data)=>{const a=path.split('/').filter(Boolean);
+   if(!a.length){cache=data||{};return}
+   let o=cache;while(a.length>1){const k=a.shift();o=o[k]||(o[k]={})}
+   if(data===null)delete o[a[0]];else o[a[0]]=data};
+  const on=patch=>e=>{const m=JSON.parse(e.data);
+   if(patch)for(const k in m.data)put(m.path+'/'+k,m.data[k]);else put(m.path,m.data);
+   st.set('fbc',cache);seen(Object.keys(cache).map(Number));emit();flush()};
+  const es=new EventSource(base+'.json');
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+  setInterval(()=>{flush();if(window.printQueue)printQueue(Object.values(view()))},8000);
+  return{collection:()=>({doc:id=>{const w=v=>{const p=st.get('fbo',{});p[id]=v;st.set('fbo',p);flush();emit();return Promise.resolve()};return{set:w,delete:()=>w(null)}},onSnapshot:f=>{cb=f;emit();flush()}})}})}
 let DB=null,ORD=[];
 const getO=()=>DB?ORD:st.get("orders",[]);
-function saveOrder(l,r){const x={id:seq-1,ts:Date.now(),k:type,l,r,t:sum(),note:$("note").value.trim(),items:cart.map(c=>({name:c.name,pr:c.pr,q:c.q})),h:$("rc").innerHTML};if(type!=="hall")x.paid=false;const o=st.get("orders",[]);o.push(x);st.set("orders",o);if(DB){DB.collection("orders").doc(String(x.ts)).set(x).catch(()=>{});ORD=ORD.concat([x])}}
+function saveOrder(l,r){const x={id:seq-1,ts:Date.now(),k:type,l,r,t:sum(),note:$("note").value.trim(),items:cart.map(c=>({name:c.name,pr:c.pr,q:c.q})),h:$("rc").innerHTML};if(type!=="hall")x.paid=false;const lk=st.get("link",null);if(lk&&!lk.main)x.pq=Date.now();const o=st.get("orders",[]);o.push(x);st.set("orders",o);if(DB){DB.collection("orders").doc(String(x.ts)).set(x).catch(()=>{});ORD=ORD.concat([x])}}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 let hf="hall",hd=new Date();
 function setHf(k){hf=k;hist()}
@@ -273,7 +300,7 @@ if(w&&w.document){w.document.write('<!doctype html><html dir="rtl"><meta charset
 else toastMsg('الطباعة ما انفتحت. اضغط ⋮ ثم مشاركة ثم طباعة',20000)},1500)})}
 function rep(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;$("rc").innerHTML=x.h;doPrint()}
 function del(ts){ask("حذف الطلب","حذف هذا الطلب من السجل؟",()=>{st.set("orders",st.get("orders",[]).filter(o=>o.ts!==ts));if(DB){ORD=ORD.filter(o=>o.ts!==ts);DB.collection("orders").doc(String(ts)).delete().catch(()=>{})}hist()})}
-(window.claude?claude.use("db"):Promise.resolve(null)).then(d=>{if(!d)return;DB=d;let first=true;d.collection("orders").onSnapshot(s=>{ORD=s.docs.map(x=>x.data());if(first){first=false;const have=new Set(ORD.map(o=>o.ts));st.get("orders",[]).forEach(o=>{if(!have.has(o.ts)){d.collection("orders").doc(String(o.ts)).set(o).catch(()=>{});ORD.push(o)}})}const m=Math.max(0,...ORD.map(o=>o.id||0));if(m+1>seq){seq=m+1;st.set("seq",seq)}if($("kscr").classList.contains("on"))kit();lastO();if($("md").classList.contains("on")){if($("mt").textContent==="سجل الطلبات")hist();else if($("mt").textContent==="الحسابات غير المستلمة")acc();else if($("mt").textContent==="الديون")debts()}},()=>{})}).catch(()=>{});
+(window.claude?claude.use("db"):fbDB()).then(d=>{if(!d)return;DB=d;let first=true;d.collection("orders").onSnapshot(s=>{ORD=s.docs.map(x=>x.data());if(first){first=false;const have=new Set(ORD.map(o=>o.ts));st.get("orders",[]).forEach(o=>{if(!have.has(o.ts)&&!st.get("seen",[]).includes(o.ts)){d.collection("orders").doc(String(o.ts)).set(o).catch(()=>{});ORD.push(o)}})}const m=Math.max(0,...ORD.map(o=>o.id||0));if(m+1>seq){seq=m+1;st.set("seq",seq)}if($("kscr").classList.contains("on"))kit();lastO();if($("md").classList.contains("on")){if($("mt").textContent==="سجل الطلبات")hist();else if($("mt").textContent==="الحسابات غير المستلمة")acc();else if($("mt").textContent==="الديون")debts()}},()=>{})}).catch(()=>{});
 $("tbl").onchange=$("ref").oninput=()=>{$("warn").style.display="none"};
 $("acc").onclick=()=>gate(()=>{af="take";acc()});$("kbtn").onclick=kOpen;$("kx").onclick=()=>gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}$("kscr").classList.remove("on");location.hash=""},H0);if(location.hash==="#kitchen")kOpen();$("debt").onclick=()=>gate(()=>{af="take";debts()});
 const H="61172e08f8b84d0a47e99335dad6f377ea2914ff1e39f5af850cec0d1d9d1e3d";
@@ -289,25 +316,8 @@ if(location.hash==="#take")type="take";tabs();menu();render();lastO();
 </script>
 <script>
 (()=>{
-const localPrint=doPrint;
-let cfg=st.get('link',null),busy=false,es=null;
-const url=async()=>'https://ntfy.sh/karkhi-'+(await sha('link|'+cfg.code)).slice(0,40);
-const pack=async s=>{const b=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());return btoa(String.fromCharCode(...b))};
-const unpack=s=>new Response(new Blob([Uint8Array.from(atob(s),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const cfg=st.get('link',null),localPrint=doPrint,localRep=rep;
 const clean=h=>{const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,iframe,object,embed,link,meta,style,img,svg,form,a').forEach(e=>e.remove());d.body.querySelectorAll('*').forEach(e=>[...e.attributes].forEach(a=>{if(!['class','style'].includes(a.name)||/url\(/i.test(a.value))e.removeAttribute(a.name)}));return d.body.innerHTML};
-
-/* إرسال من الأجهزة الثانية */
-async function flush(){
- if(busy||!cfg||cfg.main)return;busy=true;
- try{let q;while((q=st.get('outbox',[])).length){
-  const r=await fetch(await url(),{method:'POST',body:await pack(q[0])});
-  if(!r.ok)throw 0;
-  st.set('outbox',st.get('outbox',[]).slice(1));
-  toastMsg('✓ وصل الطلب لطابور الطابعة',3000)}
- }catch(e){toastMsg('⚠️ الطلب ما اندز للطابعة. تأكد من النت، وراح يعيد المحاولة',6000)}
- busy=false}
-
-/* الطباعة الصامتة عن طريق Server for RawBT */
 async function escpos(src){
  const im=new Image();im.src=src;await im.decode();
  const c=document.createElement('canvas');c.width=384;c.height=Math.round(im.height*384/im.width);
@@ -319,49 +329,34 @@ async function escpos(src){
 const wsSend=data=>new Promise((ok,no)=>{const w=new WebSocket('ws://127.0.0.1:40213/'),t=setTimeout(()=>{w.close();no()},4000);
  w.onopen=()=>{clearTimeout(t);w.send(data);w.close(1000);ok()};w.onerror=()=>{clearTimeout(t);no()}});
 const render1=h=>{$('rc').innerHTML=h;rcToImg();return $('rc').querySelector('img').src};
-
-/* جهاز الطابعة: طابور الطلبات */
-let jobs=[],working=false;
-async function work(){
- if(working)return;working=true;
- while(jobs.length){const j=jobs[0];
-  try{await wsSend(await escpos(render1(j.h)))}catch(e){toastMsg('⚠️ أكو طلب ينتظر الطباعة. شغّل Server for RawBT',8000);break}
-  jobs.shift();
-  if(j.id){st.set('done',st.get('done',[]).concat(j.id).slice(-300));st.set('since',j.time)}
+let working=false;
+window.printQueue=async list=>{
+ if(!cfg||!cfg.main||working)return;working=true;
+ const jobs=list.filter(o=>o&&o.pq&&Date.now()-o.pq<432e5&&!st.get('done',[]).includes(o.ts+':'+o.pq)).sort((a,b)=>a.pq-b.pq);
+ for(const o of jobs){
+  try{await wsSend(await escpos(render1(clean(o.h))))}catch(e){toastMsg('⚠️ أكو طلب ينتظر الطباعة. شغّل Server for RawBT',7000);break}
+  st.set('done',st.get('done',[]).concat(o.ts+':'+o.pq).slice(-500));updO(o.ts,{pq:0});
   await new Promise(r=>setTimeout(r,1500))}
- working=false}
-setInterval(()=>{work();flush()},10000);
-
+ working=false};
 doPrint=function(){
  if(!cfg)return localPrint();
+ if(!cfg.main){toastMsg('✓ تم الحفظ، راح يطبع بجهاز الطابعة',3000);return}
  const h=$('rc').innerHTML;
- if(!cfg.main){st.set('outbox',st.get('outbox',[]).concat(h));toastMsg('✓ تم الحفظ، جاري الإرسال للطابعة',3000);flush();return}
  escpos(render1(h)).then(wsSend).then(()=>toastMsg('✓ تم حفظ الطلب وطباعته',3000)).catch(()=>{$('rc').innerHTML=h;localPrint()})};
-
-async function listen(){
- if(es){es.close();es=null}
- if(!cfg||!cfg.main)return;
- es=new EventSource(await url()+'/sse?since='+st.get('since','12h'));
- es.onmessage=async e=>{try{const m=JSON.parse(e.data);
-  if(st.get('done',[]).includes(m.id)||jobs.some(j=>j.id===m.id))return;
-  const h=clean(await unpack(m.message));jobs.push({id:m.id,time:m.time,h});work()}catch(x){}};
- wake()}
+rep=function(ts){if(cfg&&!cfg.main){updO(ts,{pq:Date.now()});toastMsg('✓ اندز لجهاز الطابعة',3000)}else localRep(ts)};
 const wake=()=>{if(cfg&&cfg.main&&!document.hidden)try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
-document.addEventListener('visibilitychange',()=>{wake();if(!document.hidden){listen();flush()}});
-
-/* شاشة الربط */
+document.addEventListener('visibilitychange',wake);wake();
 const btn=document.createElement('button');btn.className='link';btn.style.marginInlineStart='16px';
-const label=()=>btn.textContent=!cfg?'🖨️ ربط الطابعة':cfg.main?'🖨️ هذا جهاز الطابعة':'🖨️ مربوط بالطابعة';
-$('hist').parentNode.appendChild(btn);label();
+btn.textContent=!cfg?'🖨️ ربط الأجهزة':cfg.main?'🖨️ هذا جهاز الطابعة':'🖨️ مربوط بالطابعة';
+$('hist').parentNode.appendChild(btn);
 btn.onclick=()=>{
- $('mt').textContent='ربط الطابعة';
- $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني (يدز للطابعة)</button><button class="opt" id="lx">إلغاء الربط</button>';
+ $('mt').textContent='ربط الأجهزة';
+ $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني</button><button class="opt" id="lx">إلغاء الربط</button>';
  $('lc').value=cfg?cfg.code:'';
- const save=v=>{cfg=v;st.set('link',v);st.set('since',Math.floor(Date.now()/1000));st.set('outbox',[]);jobs=[];label();$('md').classList.remove('on');listen()};
+ const save=v=>{if(!v||!cfg||v.code!==cfg.code)['fbc','fbo','seen'].forEach(k=>localStorage.removeItem(k));st.set('link',v);location.reload()};
  const set=main=>{const code=$('lc').value.trim();if(code.length<8)return toastMsg('الرمز لازم 8 خانات أو أكثر',3000);save({code,main})};
  $('lm').onclick=()=>set(true);$('ls').onclick=()=>set(false);$('lx').onclick=()=>save(null);
  $('md').classList.add('on')};
-listen();flush();
 })();
 </script>
 </body>
