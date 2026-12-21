@@ -24,7 +24,7 @@ button:active{transform:scale(.96)}
 .hd .sub{font-size:13px;opacity:.8;margin-top:4px}
 .hd .stamp{width:52px;height:52px;border-radius:50%;background:var(--hi);display:grid;place-items:center;font-size:26px;box-shadow:0 0 0 4px rgba(255,255,255,.22)}
 .tabs{display:flex;gap:4px;margin-bottom:10px;background:var(--bd);padding:4px;border-radius:16px}
-.tabs button{flex:1;padding:11px 6px;border-radius:12px;border:0;background:transparent;color:var(--mut);font-size:17px;font-weight:800}
+.tabs button{flex:1;padding:11px 4px;border-radius:12px;border:0;background:transparent;color:var(--mut);font-size:15px;font-weight:800}
 .tabs button.on{background:var(--ac);color:var(--ac2);box-shadow:0 3px 10px -3px rgba(0,0,0,.4)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:9px}
 .item{min-height:84px;padding:10px 6px;border-radius:16px;border:1px solid var(--bd);border-inline-start:6px solid var(--hi);background:var(--bg);color:var(--tx);font-size:17px;font-weight:800;line-height:1.25;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -116,7 +116,7 @@ const MENU=[
  {n:"سمج",p:0,c:"l",st:[R,S]},{n:"تشريب اجنحه",p:0,c:"l",st:[R]},{n:"تشريب دجاج",p:0,c:"l",st:[Q,R,S]},
  {n:"تمن ومرق",p:0,c:"l",st:[R,S]}
 ];
-const TYPES=[["hall","صالة"],["take","سفري"],["tray","صواني"]];
+const TYPES=[["hall","صالة"],["halltake","سفري بالصالة"],["take","سفري بالدراجة"],["tray","صواني"]];
 let type="hall",cat="b",sel=[],cart=[],edit=false,prices={},seq=1;
 const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 prices=st.get("prices2",{});seq=st.get("seq",1);
@@ -125,8 +125,8 @@ const price=m=>prices[m.n]??m.p;
 const fmt=n=>n.toLocaleString("en-US");
 
 function tabs(){
- $("tabs").innerHTML=TYPES.filter(t=>!(location.hash==="#take"&&t[0]==="hall")).map(([k,l])=>`<button class="${k===type?"on":""}" onclick="setType('${k}')">${l}</button>`).join("");
- $("warn").style.display="none";$("tbl").style.display=type==="hall"?"block":"none";$("ref").style.display=type==="hall"?"none":"block";$("ref").placeholder=type==="take"?"اسم الزبون / رقم الهاتف":"اسم الزبون / العنوان";
+ $("tabs").innerHTML=TYPES.filter(t=>!(location.hash==="#take"&&(t[0]==="hall"||t[0]==="halltake"))).map(([k,l])=>`<button class="${k===type?"on":""}" onclick="setType('${k}')">${l}</button>`).join("");
+ $("warn").style.display="none";$("tbl").style.display=type==="hall"?"block":"none";$("ref").style.display=(type==="hall"||type==="halltake")?"none":"block";$("ref").placeholder=type==="take"?"اسم الزبون / رقم الهاتف":"اسم الزبون / العنوان";
 }
 function setType(k){type=k;tabs()}
 function menu(){
@@ -168,12 +168,12 @@ function render(){
  $("total").textContent=fmt(sum());
 }
 function lastO(){const o=getO().slice().sort((a,b)=>b.ts-a.ts)[0],e=$('lastord');if(!o){e.innerHTML='';return}const d=new Date(o.ts),t=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),L=(TYPES.find(y=>y[0]===kf(o))||[])[1]||o.l;e.innerHTML=`<div style="background:var(--bg);border:1px solid var(--bd);border-inline-start:6px solid var(--hi);border-radius:14px;padding:10px 12px"><div style="font-size:13px;color:var(--mut);margin-bottom:2px">آخر طلب · #${o.id} · ${t}</div><b>${esc(L)}${o.r?' - '+esc(o.r):''}</b>${itm(o)}</div>`}
-function refv(){return type==="hall"?$("tbl").value:$("ref").value}
+function refv(){return type==="hall"?$("tbl").value:type==="halltake"?"":$("ref").value}
 function reset(){cart=[];$("ref").value="";$("tbl").value="";$("note").value="";render();lastO()}
 $("clr").onclick=()=>{if(!cart.length)return reset();ask("إلغاء الطلب","إلغاء الطلب الحالي؟",()=>{$("md").classList.remove("on");reset()})};
 $("mx").onclick=()=>$("md").classList.remove("on");
 $("prt").onclick=()=>{
- if(!cart.length)return;if(!refv().trim()){const w=$("warn");w.textContent=type==="hall"?"⚠️ اختر الطاولة قبل الارسال":"⚠️ اكتب اسم الزبون قبل الارسال";w.style.display="block";(type==="hall"?$("tbl"):$("ref")).focus();window.scrollTo(0,0);return}
+ if(!cart.length)return;if(type!=="halltake"&&!refv().trim()){const w=$("warn");w.textContent=type==="hall"?"⚠️ اختر الطاولة قبل الارسال":"⚠️ اكتب اسم الزبون قبل الارسال";w.style.display="block";(type==="hall"?$("tbl"):$("ref")).focus();window.scrollTo(0,0);return}
  const l=TYPES.find(t=>t[0]===type)[1],d=new Date();
  $("rc").innerHTML=`<h2>مطعم الكرخي</h2><div class="c">طلب رقم ${seq} - ${l}</div><div class="c">${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>${refv()?`<div class="c"><b>${refv()}</b></div>`:""}<hr><table>${cart.map(c=>`<tr><td>${c.name}</td><td>${c.q}×</td><td style="text-align:left">${c.pr?fmt(c.pr*c.q):""}</td></tr>`).join("")}</table>${$("note").value.trim()?`<div class="c" style="margin-top:6px"><b>ملاحظة: ${esc($("note").value.trim())}</b></div>`:""}${sum()?`<div class="t"><span>المجموع</span><span>${fmt(sum())}</span></div>`:""}<div class="c" style="margin-top:8px">شكراً لزيارتكم</div>`;
  seq++;st.set("seq",seq);saveOrder(l,refv());
@@ -209,7 +209,7 @@ function fbDB(){
   return{collection:()=>({doc:id=>{const w=v=>{const p=st.get('fbo',{});p[id]=v;st.set('fbo',p);flush();emit();return Promise.resolve()};return{set:w,delete:()=>w(null)}},onSnapshot:f=>{cb=f;emit();flush()}})}})}
 let DB=null,ORD=[];
 const getO=()=>DB?ORD:st.get("orders",[]);
-function saveOrder(l,r){const x={id:seq-1,ts:Date.now(),k:type,l,r,t:sum(),note:$("note").value.trim(),items:cart.map(c=>({name:c.name,pr:c.pr,q:c.q})),h:$("rc").innerHTML};if(type!=="hall")x.paid=false;const lk=st.get("link",null);if(lk&&!lk.main)x.pq=Date.now();const o=st.get("orders",[]);o.push(x);st.set("orders",o);if(DB){DB.collection("orders").doc(String(x.ts)).set(x).catch(()=>{});ORD=ORD.concat([x])}}
+function saveOrder(l,r){const x={id:seq-1,ts:Date.now(),k:type,l,r,t:sum(),note:$("note").value.trim(),items:cart.map(c=>({name:c.name,pr:c.pr,q:c.q})),h:$("rc").innerHTML};if(type!=="hall"&&type!=="halltake")x.paid=false;const lk=st.get("link",null);if(lk&&!lk.main)x.pq=Date.now();const o=st.get("orders",[]);o.push(x);st.set("orders",o);if(DB){DB.collection("orders").doc(String(x.ts)).set(x).catch(()=>{});ORD=ORD.concat([x])}}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 let hf="hall",hd=new Date();
 function setHf(k){hf=k;hist()}
@@ -217,7 +217,7 @@ function setDay(n){hd=new Date(hd.getFullYear(),hd.getMonth(),hd.getDate()+n);hi
 function pickDay(v){if(!v)return;hd=new Date(v+"T00:00:00");hist()}
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function hist(){
- const kf=x=>x.k||(TYPES.find(t=>t[1]===x.l)||[])[0],dd=hd.toDateString(),isT=dd===new Date().toDateString();
+ const kf=x=>x.k||(x.l==='سفري'?['take']:TYPES.find(t=>t[1]===x.l)||[])[0],dd=hd.toDateString(),isT=dd===new Date().toDateString();
  const day=getO().filter(x=>new Date(x.ts).toDateString()===dd).sort((a,b)=>a.ts-b.ts);
  const o=day.filter(x=>kf(x)===hf),tot=o.reduce((a,x)=>a+x.t,0),un=o.filter(x=>x.paid===false).reduce((a,x)=>a+x.t,0);
  $("mt").textContent="سجل الطلبات";
@@ -237,9 +237,9 @@ function updO(ts,p){const o=st.get("orders",[]),i=o.findIndex(x=>x.ts===ts);if(i
 const itm=x=>x.items&&x.items.length?'<div style="font-size:14px;margin-top:4px;line-height:1.6;color:var(--tx)">'+x.items.map(i=>(i.q>1?i.q+'× ':'')+i.name).join('<br>')+'</div>':'';
 function payRow(x,from){const b=x.paid?'<span style="color:#16a34a;font-weight:700">✅ مستلم</span>':'<span style="color:#dc2626;font-weight:700">❌ غير مستلم</span>';return `<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${b}<button class="opt" style="width:auto;margin:0;padding:6px 10px;font-size:14px" onclick="togPaid(${x.ts},'${from}')">${x.paid?"تراجع":"استلمت الحساب"}</button></div>`}
 function togPaid(ts,from){const x=getO().find(o=>o.ts===ts);if(!x)return;updO(ts,x.paid?{paid:false,pts:null}:{paid:true,pts:Date.now()});from==="a"?acc():from==="d"?debts():hist()}
-const kf=x=>x.k||(TYPES.find(t=>t[1]===x.l)||[])[0];
+const kf=x=>x.k||(x.l==='سفري'?['take']:TYPES.find(t=>t[1]===x.l)||[])[0];
 let af="take";
-const PT=TYPES.filter(t=>t[0]!=="hall");
+const PT=TYPES.filter(t=>t[0]!=="hall"&&t[0]!=="halltake");
 function setAf(k,f){af=k;f==="d"?debts():acc()}
 function afTabs(list,f){return `<div class="tabs">${PT.map(([k,l])=>{const a=list.filter(x=>kf(x)===k);return `<button class="${k===af?"on":""}" style="padding:8px;font-size:14px" onclick="setAf('${k}','${f}')">${l} (${a.length})<br><small>${fmt(a.reduce((s,x)=>s+x.t,0))}</small></button>`}).join("")}</div>`}
 function debts(){
@@ -274,16 +274,16 @@ else if(m=t.match(/^(\d\d\/\d\d\/\d{4}) (\d\d):(\d\d)/)){date=m[1];time=String(+
 else if(t.startsWith('ملاحظة:'))note=t.slice(7).trim();
 else if(n.querySelector('b'))ref=t});
 cv.width=W;cv.height=8000;x.fillStyle='#fff';x.fillRect(0,0,W,8000);x.fillStyle=x.strokeStyle='#000';x.textBaseline='middle';
-const text=(s,X,Y,size,al,dir)=>{x.font='800 '+size+'px Cairo,Tahoma,Arial,sans-serif';x.textAlign=al||'center';x.direction=dir||'rtl';x.fillText(s,X,Y)};
+const text=(s,X,Y,size,al,dir)=>{x.font='800 '+size+'px Cairo,Tahoma,Arial,sans-serif';x.textAlign=al||'center';x.direction=dir||'rtl';x.save();x.strokeStyle=x.fillStyle;x.lineJoin='round';x.lineWidth=Math.max(1.6,size/15);x.fillText(s,X,Y);x.strokeText(s,X,Y);x.restore()};
 const wrap=(s,max,size)=>{x.font='800 '+size+'px Cairo,Tahoma,Arial,sans-serif';const out=[];let c='';s.split(/\s+/).forEach(w=>{const n=c?c+' '+w:w;if(c&&x.measureText(n).width>max){out.push(c);c=w}else c=n});if(c)out.push(c);return out};
 let y=10;
-const dash=(a,b,c,d)=>{x.save();x.lineWidth=3;x.setLineDash([12,8]);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.restore()};
+const dash=(a,b,c,d)=>{x.save();x.strokeStyle='#000';x.lineWidth=4;x.setLineDash([12,8]);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.restore()};
 const line=()=>{y+=10;dash(P,y,W-P,y);y+=12};
 if(LOGO.complete&&LOGO.naturalWidth){const lw=340,lh=lw*LOGO.naturalHeight/LOGO.naturalWidth;x.drawImage(LOGO,(W-lw)/2,y,lw,lh);y+=lh}else{text('مطعم KARKHI',W/2,y+35,54);y+=70}
 line();text('طلب جديد للمطبخ',W/2,y+28,42);y+=56;line();
 [['الوقت',time,482],['التاريخ',date,288],['رقم الطلب','#'+no,94]].forEach(([a,b,X],i)=>{text(a,X,y+20,27);text(b,X,y+66,i===2?42:31,'center','ltr')});
 dash(192,y,192,y+92);dash(384,y,384,y+92);y+=92;line();
-const tt='نوع الطلب : '+type,bike=type==='سفري';text(tt,bike?W/2-40:W/2,y+28,40);
+const tt='نوع الطلب : '+type,bike=type==='سفري'||type==='سفري بالدراجة',fs=tt.length>18?32:40;text(tt,bike?W/2-40:W/2,y+28,fs);
 if(bike){const bx=W/2-40+x.measureText(tt).width/2+18,by=y+2;x.save();x.translate(bx,by);
 x.fillRect(0,4,26,22);x.fillRect(0,29,44,10);x.beginPath();x.moveTo(34,39);x.lineTo(52,39);x.lineTo(60,14);x.lineTo(68,14);x.lineTo(58,44);x.lineTo(34,44);x.fill();x.fillRect(52,8,18,6);
 [12,62].forEach(c=>{x.beginPath();x.arc(c,45,10,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(c,45,4,0,7);x.fill();x.fillStyle='#000'});x.restore()}
@@ -339,7 +339,7 @@ async function escpos(src){
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,384,c.height);x.drawImage(im,0,0,384,c.height);
  const p=x.getImageData(0,0,384,c.height).data,out=[27,64];
  for(let y=0;y<c.height;y+=128){const h=Math.min(128,c.height-y);out.push(29,118,48,0,48,0,h,0);
-  for(let j=0;j<h;j++)for(let i=0;i<48;i++){let b=0;for(let k=0;k<8;k++){const n=((y+j)*384+i*8+k)*4;if(p[n]+p[n+1]+p[n+2]<384)b|=128>>k}out.push(b)}}
+  for(let j=0;j<h;j++)for(let i=0;i<48;i++){let b=0;for(let k=0;k<8;k++){const n=((y+j)*384+i*8+k)*4;if(p[n]+p[n+1]+p[n+2]<620)b|=128>>k}out.push(b)}}
  out.push(27,100,3);return new Uint8Array(out)}
 const wsOld=data=>new Promise((ok,no)=>{let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){no('ctor: '+e);return}
  let opened=false,reply='';window.__wsReply='';
@@ -375,7 +375,7 @@ document.addEventListener('visibilitychange',wake);wake();
 const btn=document.createElement('button');btn.className='link';btn.style.marginInlineStart='16px';
 btn.textContent=!cfg?'🖨️ ربط الأجهزة':cfg.main?'🖨️ هذا جهاز الطابعة':'🖨️ مربوط بالطابعة';
 $('hist').parentNode.appendChild(btn);
-btn.onclick=()=>{
+const openLink=()=>{
  $('mt').textContent='ربط الأجهزة';
  $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني</button><button class="opt" id="lx">إلغاء الربط</button><button class="opt" id="bt">ربط الطابعة مباشرة (بلوتوث)</button><button class="opt" id="lt">اختبار الطابعة</button><pre id="lg" style="direction:ltr;text-align:left;white-space:pre-wrap;font-size:14px;margin-top:8px"></pre>';
  $('lc').value=cfg?cfg.code:'';
@@ -393,6 +393,7 @@ btn.onclick=()=>{
  setTimeout(()=>{if(w.readyState!==3)log('state='+w.readyState)},4000)};
  $('lm').onclick=()=>set(true);$('ls').onclick=()=>set(false);$('lx').onclick=()=>save(null);
  $('md').classList.add('on')};
+btn.onclick=()=>gate(openLink,'a6315f9e634db5110a7e326487d8fe21082f7c5c5c84c899267474a5d7349134');
 })();
 </script>
 </body>
