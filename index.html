@@ -326,12 +326,16 @@ async function escpos(src){
  for(let y=0;y<c.height;y+=128){const h=Math.min(128,c.height-y);out.push(29,118,48,0,48,0,h,0);
   for(let j=0;j<h;j++)for(let i=0;i<48;i++){let b=0;for(let k=0;k<8;k++){const n=((y+j)*384+i*8+k)*4;if(p[n]+p[n+1]+p[n+2]<384)b|=128>>k}out.push(b)}}
  out.push(27,100,3);return new Uint8Array(out)}
-const wsSend=data=>new Promise((ok,no)=>{let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){no('ctor: '+e);return}
+const wsOld=data=>new Promise((ok,no)=>{let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){no('ctor: '+e);return}
  let opened=false,reply='';window.__wsReply='';
  const t=setTimeout(()=>{try{w.close()}catch(e){}no('timeout state='+w.readyState)},4000);
  w.onopen=()=>{opened=true;clearTimeout(t);w.send(data);const t0=Date.now();const fin=()=>{if(w.bufferedAmount>0&&Date.now()-t0<15000)return setTimeout(fin,100);setTimeout(()=>{try{w.close(1000)}catch(e){}window.__wsReply=reply;ok()},1200)};fin()};
  w.onmessage=e=>{reply+=(typeof e.data==='string'?e.data:'[bin]')};
  w.onerror=()=>{clearTimeout(t);no(opened?'error after open':'cannot connect')}});
+const serialPorts=async()=>{try{return navigator.serial?await navigator.serial.getPorts():[]}catch(e){return[]}};
+let chain=Promise.resolve();
+const serialSend=async(port,data)=>{await port.open({baudRate:115200});try{const w=port.writable.getWriter();try{await w.write(data)}finally{w.releaseLock()}await new Promise(r=>setTimeout(r,1500+data.length/10))}finally{await port.close()}};
+const wsSend=data=>{const job=chain.then(async()=>{const p=await serialPorts();return p.length?serialSend(p[p.length-1],data):wsOld(data)});chain=job.catch(()=>{});return job};
 const render1=h=>{$('rc').innerHTML=h;rcToImg();return $('rc').querySelector('img').src};
 let working=false;
 window.printQueue=async list=>{
@@ -357,10 +361,15 @@ btn.textContent=!cfg?'🖨️ ربط الأجهزة':cfg.main?'🖨️ هذا ج
 $('hist').parentNode.appendChild(btn);
 btn.onclick=()=>{
  $('mt').textContent='ربط الأجهزة';
- $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني</button><button class="opt" id="lx">إلغاء الربط</button><button class="opt" id="lt">اختبار الطابعة</button><pre id="lg" style="direction:ltr;text-align:left;white-space:pre-wrap;font-size:14px;margin-top:8px"></pre>';
+ $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني</button><button class="opt" id="lx">إلغاء الربط</button><button class="opt" id="bt">ربط الطابعة مباشرة (بلوتوث)</button><button class="opt" id="lt">اختبار الطابعة</button><pre id="lg" style="direction:ltr;text-align:left;white-space:pre-wrap;font-size:14px;margin-top:8px"></pre>';
  $('lc').value=cfg?cfg.code:'';
  const save=v=>{if(!v||!cfg||v.code!==cfg.code)['fbc','fbo','seen'].forEach(k=>localStorage.removeItem(k));st.set('link',v);location.reload()};
  const set=main=>{const code=$('lc').value.trim();if(code.length<8)return toastMsg('الرمز لازم 8 خانات أو أكثر',3000);save({code,main})};
+ $('bt').onclick=async()=>{const L=$('lg');L.textContent='';const log=t=>{L.textContent+=t+'\n'};
+ if(!navigator.serial){log('Web Serial not supported: update Chrome');return}
+ try{const port=await navigator.serial.requestPort();log('selected');
+  for(const old of await serialPorts())if(old!==port&&old.forget)await old.forget();
+  await serialSend(port,new Uint8Array([27,64,...new TextEncoder().encode('DIRECT PRINT OK\n\n\n\n')]));log('sent')}catch(e){log('error: '+e)}};
  $('lt').onclick=()=>{const L=$('lg');L.textContent='';const log=t=>{L.textContent+=t+'\n'};let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){log('ctor error: '+e);return}
  w.onopen=()=>{log('open');const d=new Uint8Array([27,64,...new TextEncoder().encode('TEST PRINT 123\n\n\n\n')]);w.send(d);log('sent '+d.length+' bytes');setTimeout(()=>{log('buffered='+w.bufferedAmount);try{w.close(1000)}catch(e){}},1500)};
  w.onmessage=e=>log('msg: '+(typeof e.data==='string'?e.data:'[binary]'));
