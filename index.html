@@ -329,7 +329,7 @@ async function escpos(src){
 const wsSend=data=>new Promise((ok,no)=>{let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){no('ctor: '+e);return}
  let opened=false,reply='';window.__wsReply='';
  const t=setTimeout(()=>{try{w.close()}catch(e){}no('timeout state='+w.readyState)},4000);
- w.onopen=()=>{opened=true;clearTimeout(t);w.send(data);setTimeout(()=>{try{w.close(1000)}catch(e){}window.__wsReply=reply;ok()},400)};
+ w.onopen=()=>{opened=true;clearTimeout(t);w.send(data);const t0=Date.now();const fin=()=>{if(w.bufferedAmount>0&&Date.now()-t0<15000)return setTimeout(fin,100);setTimeout(()=>{try{w.close(1000)}catch(e){}window.__wsReply=reply;ok()},1200)};fin()};
  w.onmessage=e=>{reply+=(typeof e.data==='string'?e.data:'[bin]')};
  w.onerror=()=>{clearTimeout(t);no(opened?'error after open':'cannot connect')}});
 const render1=h=>{$('rc').innerHTML=h;rcToImg();return $('rc').querySelector('img').src};
@@ -346,8 +346,10 @@ doPrint=function(){
  if(!cfg)return localPrint();
  if(!cfg.main){toastMsg('✓ تم الحفظ، راح يطبع بجهاز الطابعة',3000);return}
  const h=$('rc').innerHTML;
- escpos(render1(h)).then(wsSend).then(()=>toastMsg('✓ تم حفظ الطلب وطباعته',3000)).catch(()=>{$('rc').innerHTML=h;localPrint()})};
+ escpos(render1(h)).then(wsSend).then(()=>toastMsg('✓ أُرسل للطابعة',3000)).catch(e=>{toastMsg('⚠️ فشل الاتصال بخدمة الطابعة: '+e,9000);$('rc').innerHTML=h;setTimeout(localPrint,1500)})};
 rep=function(ts){if(cfg&&!cfg.main){updO(ts,{pq:Date.now()});toastMsg('✓ اندز لجهاز الطابعة',3000)}else localRep(ts)};
+const probe=()=>{try{const p=new WebSocket('ws://127.0.0.1:40213/');p.onopen=()=>{try{p.close(1000)}catch(e){}};p.onerror=()=>{}}catch(e){}};
+if(cfg&&cfg.main){probe();setInterval(()=>{if(!document.hidden)probe()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)probe()})}
 const wake=()=>{if(cfg&&cfg.main&&!document.hidden)try{navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
 document.addEventListener('visibilitychange',wake);wake();
 const btn=document.createElement('button');btn.className='link';btn.style.marginInlineStart='16px';
@@ -355,10 +357,15 @@ btn.textContent=!cfg?'🖨️ ربط الأجهزة':cfg.main?'🖨️ هذا ج
 $('hist').parentNode.appendChild(btn);
 btn.onclick=()=>{
  $('mt').textContent='ربط الأجهزة';
- $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني</button><button class="opt" id="lx">إلغاء الربط</button>';
+ $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني</button><button class="opt" id="lx">إلغاء الربط</button><button class="opt" id="lt">اختبار الطابعة</button><pre id="lg" style="direction:ltr;text-align:left;white-space:pre-wrap;font-size:14px;margin-top:8px"></pre>';
  $('lc').value=cfg?cfg.code:'';
  const save=v=>{if(!v||!cfg||v.code!==cfg.code)['fbc','fbo','seen'].forEach(k=>localStorage.removeItem(k));st.set('link',v);location.reload()};
  const set=main=>{const code=$('lc').value.trim();if(code.length<8)return toastMsg('الرمز لازم 8 خانات أو أكثر',3000);save({code,main})};
+ $('lt').onclick=()=>{const L=$('lg');L.textContent='';const log=t=>{L.textContent+=t+'\n'};let w;try{w=new WebSocket('ws://127.0.0.1:40213/')}catch(e){log('ctor error: '+e);return}
+ w.onopen=()=>{log('open');const d=new Uint8Array([27,64,...new TextEncoder().encode('TEST PRINT 123\n\n\n\n')]);w.send(d);log('sent '+d.length+' bytes');setTimeout(()=>{log('buffered='+w.bufferedAmount);try{w.close(1000)}catch(e){}},1500)};
+ w.onmessage=e=>log('msg: '+(typeof e.data==='string'?e.data:'[binary]'));
+ w.onerror=()=>log('error (cannot connect?)');w.onclose=e=>log('close code='+e.code);
+ setTimeout(()=>{if(w.readyState!==3)log('state='+w.readyState)},4000)};
  $('lm').onclick=()=>set(true);$('ls').onclick=()=>set(false);$('lx').onclick=()=>save(null);
  $('md').classList.add('on')};
 })();
