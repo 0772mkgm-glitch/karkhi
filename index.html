@@ -103,6 +103,22 @@ body.asking #lock{background:linear-gradient(#06454c,#063a40)!important}
 #lock .card{background:#fff;border:3px solid var(--hi);border-radius:34px;padding:26px 20px;color:var(--tx)}
 #lock button{background:var(--ac);color:#fff;border:2px solid var(--hi);border-radius:999px}
 [data-i]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* العرض */
+@media (orientation:landscape) and (min-width:560px){
+ .app{max-width:none;padding:6px max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px));gap:8px;grid-template-columns:minmax(0,1fr) minmax(220px,28%);align-items:start}
+ .app>.card:nth-child(2){position:sticky;top:6px;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow:auto;padding:8px}
+ .hd,.foot,#cats{display:none}
+ .tabs{padding:4px;margin-bottom:6px}.tabs button{min-height:40px;padding:6px 4px}
+ #tbl,#ref,#ph{padding:8px}
+ .grid.wide{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:6px}
+ .wide h4{grid-column:1/-1;margin:6px 0 0;font-size:18px}
+ .wide p{grid-column:1/-1;margin:0;padding:8px 10px;border-radius:12px;background:var(--card);font-size:14px;font-weight:700;line-height:1.7}
+ .wide .item{min-height:68px;padding:6px;font-size:15px;border:1px solid var(--bd)}
+ .wide .item::before,.wide .item::after{display:none}
+ .wide .item small{font-size:17px;margin-top:2px}
+ .wide .item em{font-style:normal;font-size:12px;color:var(--mut);line-height:1.5}
+ .act button{padding:12px}.tot{margin:8px 0;padding:8px 12px}
+}
 </style>
 </head>
 <body>
@@ -173,7 +189,23 @@ function tabs(){
  $("warn").style.display="none";$("tbl").style.display=type==="hall"?"block":"none";$("ref").style.display=(type==="hall"||type==="halltake")?"none":"block";$("ref").placeholder=type==="take"?"اسم الزبون":"اسم الزبون / العنوان";$("ph").style.display=type==="take"?"block":"none";$("fare").style.display=type==="take"?"block":"none";sugg();
 }
 function setType(k){type=k;tabs();menu();cart.forEach(c=>{if(c.auto||c.cp)return;const b=c.name.split(" - ")[0],m=MENU.find(x=>x.n===b);if(m)c.pr=priceFor(m,c.name.slice(b.length+3))});render()}
+const WIDE=matchMedia("(orientation:landscape) and (min-width:560px)");
+WIDE.addEventListener("change",()=>menu());
+function wideMenu(){
+ const ok=m=>!off[m.n]&&(!m.only||m.only===type);
+ const card=i=>{const m=MENU[i];
+  let p=m.pp?Object.entries(m.pp).map(([k,v])=>k+" "+fmt(op[m.n]??v)).join(" / "):price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;";
+  if(m.half&&(type==="take"||type==="tray"))p="نفر "+p+" / نص "+fmt(priceFor(m,"نص نفر"));
+  const o=(m.st||[]).filter(x=>x!==R&&x!==S&&!(m.pp&&x===m.st[0])).map(x=>x.o.join("، ")).join(" | ");
+  return `<button class="item" data-i="${i}" onclick="tap(${i})">${m.n}<small>${p}</small>${o?`<em>${o}</em>`:""}</button>`};
+ const avail=(o,k)=>o.filter((x,j)=>!j||!off[k+x]).join("، ");
+ return CATS.map(([c,l])=>`<h4>${l}</h4>`+(c==="l"?`<p>التمن: ${avail(RICE,"R:")}<br>المرق: ${avail(SOUP,"S:")}</p>`:"")+
+  MENU.map((m,i)=>[m,i]).filter(([m])=>(m.c===c||(m.c==="*"&&c==="b"))&&!m.hide&&ok(m)).sort((a,b)=>c==="l"?rankL(a[0])-rankL(b[0]):0)
+  .map(([m,i])=>m.grp?m.grp.filter(j=>ok(MENU[j])).map(card).join(""):card(i)).join("")).join("");
+}
 function menu(){
+ $("menu").classList.toggle("wide",WIDE.matches);
+ if(WIDE.matches){$("menu").innerHTML=wideMenu();return}
  $("cats").innerHTML=CATS.map(([k,l])=>`<button class="${k===cat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
  $("menu").innerHTML=MENU.map((m,i)=>[m,i]).sort((a,b)=>cat==="l"?rankL(a[0])-rankL(b[0]):0).map(([m,i])=>(m.c==="*"||m.c===cat)&&!m.hide&&!off[m.n]&&(!m.only||m.only===type)?`<button class="item" data-i="${i}" onclick="tap(${i})">${m.n}<small>${m.grp?"▾":price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;"}</small></button>`:"").join("");
 }
