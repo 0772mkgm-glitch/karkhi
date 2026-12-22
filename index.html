@@ -119,6 +119,15 @@ body.asking #lock{background:linear-gradient(#06454c,#063a40)!important}
  .wide .item em{font-style:normal;font-size:12px;color:var(--mut);line-height:1.5}
  .act button{padding:12px}.tot{margin:8px 0;padding:8px 12px}
 }
+@media (orientation:landscape) and (min-width:560px){
+ .app{display:block}
+ .app>.main.main{background:transparent;box-shadow:none;padding:0}
+ .app>.side.side{float:left;width:28%;min-width:220px;position:static;max-height:none;overflow:visible;margin:0 8px 8px 0;padding:8px;background:var(--card);box-shadow:0 8px 22px -12px rgba(6,69,76,.35)}
+ #tbl,#ref,#ph{width:calc(100% - max(28%,220px) - 8px)}
+ .grid.wide{display:block}
+ .wide .item{display:inline-flex;width:138px;min-height:94px;margin:0 0 6px 6px;vertical-align:top}
+ .wide h4{margin:6px 0}.wide p{display:flow-root;margin-bottom:6px}
+}
 </style>
 </head>
 <body>
@@ -191,6 +200,9 @@ function tabs(){
 function setType(k){type=k;tabs();menu();cart.forEach(c=>{if(c.auto||c.cp)return;const b=c.name.split(" - ")[0],m=MENU.find(x=>x.n===b);if(m)c.pr=priceFor(m,c.name.slice(b.length+3))});render()}
 const WIDE=matchMedia("(orientation:landscape) and (min-width:560px)");
 WIDE.addEventListener("change",()=>menu());
+const SIDE=$("cart").parentElement,MAIN=$("menu").parentElement;SIDE.classList.add("side");MAIN.classList.add("main");
+function placeSide(){WIDE.matches?MAIN.before(SIDE):MAIN.after(SIDE)}
+WIDE.addEventListener("change",placeSide);placeSide();
 function wideMenu(){
  const ok=m=>!off[m.n]&&(!m.only||m.only===type);
  const card=i=>{const m=MENU[i];
