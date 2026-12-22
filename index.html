@@ -78,6 +78,30 @@ input:focus,select:focus{border-color:var(--ac)}
  #rc .t{font-size:28px;font-weight:900;margin-top:6px;display:flex;justify-content:space-between}
 }
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 8px}.chips:empty{display:none;margin:0}.chips button{padding:8px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;font-weight:800}.chips button.nm{border-color:var(--ac)}
+
+/* تصميم جديد */
+:root:root:root{--bg:#eef3f8;--card:#fff;--tx:#0b3b44;--mut:#4d6b75;--ac:#06555c;--ac2:#fff;--bd:#e3e9ee;--hi:#f5b81c;--hi2:#2e2000;--ink:#06454c;color-scheme:light}
+.card{border:0;border-radius:24px;box-shadow:0 8px 22px -12px rgba(6,69,76,.35)}
+.app>.card:first-child{background:transparent;box-shadow:none;padding:0}
+.hd{direction:rtl;min-height:130px;margin:0 0 14px;padding:22px 20px;border-radius:24px 24px 40px 24px;background:linear-gradient(135deg,#06555c,#08666e);border-bottom:7px solid var(--hi)}
+.hd .ttl{font-size:32px}.hd .sub{font-size:15px}
+.hd .stamp{width:84px;height:84px;background:none;box-shadow:none;font-size:62px}
+.tabs{background:#fff;padding:8px;gap:6px;border-radius:22px;box-shadow:0 6px 16px -10px rgba(6,69,76,.4)}
+.tabs button{background:#eef2f6;color:var(--tx);border-radius:16px;min-height:58px}
+.tabs button.on{background:var(--ac);color:#fff;box-shadow:0 5px 0 var(--hi)}
+select,input{background:#fff;border-color:var(--bd);border-radius:18px;padding:14px}
+.grid{grid-template-columns:repeat(2,1fr);gap:11px}
+.item{position:relative;overflow:hidden;min-height:82px;border:0;border-radius:18px;background:#fff;box-shadow:0 5px 14px -8px rgba(6,69,76,.5);color:var(--tx)}
+.item img{display:none}
+.item::before{content:"";position:absolute;top:0;right:0;width:34px;height:34px;background:#fbdc8a;border-radius:0 0 0 100%}
+.item::after{content:"←";position:absolute;left:9px;bottom:8px;width:24px;height:24px;line-height:22px;border-radius:50%;background:var(--ac);color:#fff;font-size:14px}
+.link{background:#fff;border:2px solid #efd48c;padding:12px 18px;font-size:15px;color:var(--tx)}
+.tot{background:var(--ac);border-radius:18px}
+.p{box-shadow:none}.c{background:var(--ac);color:#fff}
+.foot{grid-column:1/-1;background:var(--ac);color:#fff;text-align:center;font-weight:800;padding:18px;border-radius:40px 40px 18px 18px;border-top:7px solid var(--hi)}
+body.asking #lock{background:linear-gradient(#06454c,#063a40)!important}
+#lock .card{background:#fff;border:3px solid var(--hi);border-radius:34px;padding:26px 20px;color:var(--tx)}
+#lock button{background:var(--ac);color:#fff;border:2px solid var(--hi);border-radius:999px}
 </style>
 </head>
 <body>
@@ -94,7 +118,7 @@ input:focus,select:focus{border-color:var(--ac)}
   <input id="note" placeholder="📝 ملاحظة (اختياري)" style="margin:8px 0"><input id="fare" inputmode="numeric" placeholder="🛵 كروه (اختياري)" style="margin:0 0 8px;display:none" oninput="$('total').textContent=fmt(sum())"><div class="tot"><span>المجموع</span><span id="total">0</span></div>
   <div class="act"><button class="c" id="clr">إلغاء</button><button class="p" id="prt">ارسال</button></div><div id="lastord" style="margin-top:12px"></div>
  </div>
-</div>
+<div class="foot">🍴 أشهى الأكلات .. بأطيب طعم</div></div>
 
 <div class="modal" id="md"><div class="card"><h3 id="mt"></h3><div id="mo"></div><button class="opt" id="mx" style="background:var(--bd)">إغلاق</button></div></div>
 
@@ -184,7 +208,7 @@ function giftOK(){
   if(GIFT_ALWAYS.includes(b))return true;
   const m=MENU.find(x=>x.n===b);if(m&&m.c==="l")n+=c.q}
  return n>=2}
-function syncAuto(){cart=cart.filter(c=>!c.auto);const n=cart.filter(c=>c.name.startsWith("تمن ومرق")).reduce((a,c)=>a+c.q,0);if(n>=2)cart.push({name:"مرق ضيافة",pr:0,q:1,auto:true});if(giftOK())cart.push({name:"تشريب ضيافة",pr:0,q:1,auto:true})}
+function syncAuto(){cart=cart.filter(c=>!c.auto);if(giftOK())cart.push({name:"تشريب ضيافة",pr:0,q:1,auto:true})}
 function render(){
  syncAuto();
  $("cart").innerHTML=cart.length?cart.map((c,i)=>`<div class="row"><div class="n">${c.name}<small>${c.pr?fmt(c.pr):""}</small></div><div class="q">${c.auto?`<b>${c.q}</b>`:`<button onclick="ch(${i},-1)">−</button><b>${c.q}</b><button onclick="ch(${i},1)">+</button>`}</div><b style="min-width:60px;text-align:left">${c.pr?fmt(c.pr*c.q):""}</b></div>`).join(""):'<p style="color:var(--mut);text-align:center">لا توجد أصناف</p>';
