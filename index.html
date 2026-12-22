@@ -675,7 +675,7 @@ function bookCard(i){
  const x=info(i),e=x.e,{cm,cv}=rule(x);
  const name=`<button class="emp" data-a="open" data-x="${i}">${e.n}</button>`;
  if(cur!==i)return `<div id="bk${i}">${name}</div>`;
- return `<div id="bk${i}">${name}<div class="box">${row("الدين",f(x.debt))}${row("يجمعها عندي",f(x.keep))}
+ return `<div id="bk${i}">${name}<div class="box">
  <label>اليومية</label>${inp("bW"+i,"المبلغ",e.w||"")}
  <label>عند التسليم</label><select id="bC${i}" data-cut="${i}">${opt("full","أعطيه اليومية كاملة",cm)}${opt("debt","أستقطع منها لتسديد الدين",cm)}${opt("keep","أستقطع منها وأجمعه عندي",cm)}</select>
  <div id="bVw${i}"${cm==="full"?" hidden":""}>${inp("bV"+i,"مبلغ الاستقطاع",cv||"")}</div>
