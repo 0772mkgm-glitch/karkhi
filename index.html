@@ -461,7 +461,7 @@ function rep(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;$("rc").innerHTM
 function del(ts){ask("حذف الطلب","حذف هذا الطلب من السجل؟",()=>{st.set("orders",st.get("orders",[]).filter(o=>o.ts!==ts));if(DB){ORD=ORD.filter(o=>o.ts!==ts);DB.collection("orders").doc(String(ts)).delete().catch(()=>{})}hist()})}
 (window.claude?claude.use("db"):fbDB()).then(d=>{if(!d)return;DB=d;let first=true;d.collection("orders").onSnapshot(s=>{ORD=s.docs.map(x=>x.data());if(first){first=false;const have=new Set(ORD.map(o=>o.ts));st.get("orders",[]).forEach(o=>{if(!have.has(o.ts)&&!st.get("seen",[]).includes(o.ts)){d.collection("orders").doc(String(o.ts)).set(o).catch(()=>{});ORD.push(o)}})}const m=Math.max(0,...ORD.map(o=>o.id||0));if(m+1>seq){seq=m+1;st.set("seq",seq)}ring(ORD);if($("kscr").classList.contains("on"))kit();lastO();if($("md").classList.contains("on")){if($("mt").textContent==="سجل الطلبات")hist();else if($("mt").textContent==="الحسابات غير المستلمة")acc();else if($("mt").textContent==="الديون")debts()}},()=>{})}).catch(()=>{});
 const hw=()=>{$("warn").style.display="none"};$("tbl").onchange=hw;$("ref").oninput=()=>{hw();sugg()};
-$("acc").onclick=()=>gate(()=>{af="take";acc()});$("kbtn").onclick=kOpen;$("kx").onclick=()=>gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}$("kscr").classList.remove("on");location.hash=""},H0);if(location.hash==="#kitchen")kOpen();$("debt").onclick=()=>gate(()=>{af="take";debts()});
+$("acc").onclick=()=>{af="take";acc()};$("kbtn").onclick=kOpen;$("kx").onclick=()=>gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}$("kscr").classList.remove("on");location.hash=""},H0);if(location.hash==="#kitchen")kOpen();$("debt").onclick=()=>{af="take";debts()};
 const H="61172e08f8b84d0a47e99335dad6f377ea2914ff1e39f5af850cec0d1d9d1e3d";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 let gateFn=null,curH=H;const H0="dcfd8f6c5461fed9fc14e539900f4c796c3c1e844460dd809e92b7b7c4914961";
@@ -470,7 +470,7 @@ async function tryPin(){let ok=false;try{ok=(await sha("kh|"+$("pin").value))===
 $("pinbtn").onclick=tryPin;$("pin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
 if(location.hash!=="#kitchen")try{if(sessionStorage.getItem("ok")!=="1")gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}},H0,false)}catch(e){gate(null,H0,false)}
 $("pincl").onclick=()=>{gateFn=null;document.body.classList.remove("asking")};
-$("hist").onclick=()=>gate(()=>{hd=new Date();hist()});
+$("hist").onclick=()=>{hd=new Date();hist()};
 if(location.hash==="#take")type="take";tabs();menu();render();lastO();
 </script>
 <script>
@@ -544,79 +544,231 @@ btn.onclick=()=>gate(openLink,'a6315f9e634db5110a7e326487d8fe21082f7c5c5c84c8992
 (()=>{
 const NAMES=["محمد","كرم","مهدي","عاصف","محمد الثرام","ابو حسين"],Q=id=>document.getElementById(id);
 const iso=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-let D,day,cur=null,book=false;
+let D,day,cur=null,edit=null,book=false,lid=0;
+const uid=()=>lid=Math.max(Date.now(),lid+1);
 const load=()=>{D=st.get("yom",null)||{e:NAMES.map(n=>({n,w:0,m:"d"})),log:[]}};
-const save=()=>{st.set("yom",D);if(JSON.stringify(st.get("yom",null))!==JSON.stringify(D))toastMsg("⚠️ ما انحفظ! ذاكرة الجهاز ممتلئة",4000);draw()};
-const num=id=>+Q(id).value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
+const store=()=>{st.set("yom",D);setTimeout(()=>{track();sync()},0);if(JSON.stringify(st.get("yom",null))!==JSON.stringify(D))toastMsg("⚠️ ما انحفظ! ذاكرة الجهاز ممتلئة",4000)};
+const save=()=>{store();draw()};
+/* مزامنة اليوميات بين الأجهزة المربوطة: لكل عنصر وقت تعديل، والأحدث يغلب */
+const nk=n=>"n"+[...new TextEncoder().encode(n)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const canon=v=>JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort()):x);
+function toMap(d){
+ const m={e:{},l:{}};
+ d.e.forEach(e=>m.e[nk(e.n)]=JSON.parse(JSON.stringify(e)));
+ d.log.forEach(r=>{const{e,...v}=r;if(!d.e[e])return;v.n=d.e[e].n;m.l[r.t==="day"?"D"+r.d+"_"+nk(v.n):"I"+r.id]=v});
+ return m;
+}
+/* يسجل شنو تغير بهذا الجهاز */
+function track(){
+ const cfg=st.get("link",null);if(!cfg)return null;
+ let S=st.get("yomS",null);const fresh=!S||S.code!==cfg.code;
+ if(fresh)S={code:cfg.code,e:{},l:{},q:{}};
+ const m=toMap(st.get("yom",null)||{e:NAMES.map(n=>({n,w:0,m:"d"})),log:[]}),now=Date.now();
+ for(const g of["e","l"]){
+  for(const k in m[g]){const o=S[g][k];if(o&&!o.del&&canon(o.v)===canon(m[g][k]))continue;
+   const v=m[g][k];S[g][k]={v,u:fresh?(g==="e"&&!v.w&&!v.cm?0:1):now};S.q[g+"/"+k]=1}
+  for(const k in S[g])if(!S[g][k].del&&!m[g][k]){S[g][k]={del:1,u:now};S.q[g+"/"+k]=1}
+ }
+ st.set("yomS",S);return S;
+}
+/* يبني البيانات المحلية من النسخة المدمجة */
+function rebuild(S){
+ const old=st.get("yom",null)||{e:NAMES.map(n=>({n,w:0,m:"d"})),log:[]};
+ const names=old.e.map(e=>e.n);
+ Object.values(S.e).forEach(x=>{if(!x.del&&!names.includes(x.v.n))names.push(x.v.n)});
+ const e=names.map((n,i)=>{const x=S.e[nk(n)];return x&&!x.del?x.v:old.e[i]});
+ const log=Object.values(S.l).filter(x=>!x.del).map(x=>{const{n,...v}=x.v;return{...v,e:names.indexOf(n)}}).filter(r=>r.e>=0).sort((a,b)=>a.id-b.id);
+ return{e,log};
+}
+let syncing=false,again=false,warned=0;
+async function sync(){
+ const cfg=st.get("link",null);if(!cfg)return;
+ if(syncing){again=true;return}syncing=true;
+ try{
+  const h=await sha("link|"+cfg.code),url="https://karkhi-default-rtdb.firebaseio.com/k/"+h.slice(0,40)+"/yom.json";
+  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw res.status;
+  const C=await res.json()||{};
+  const S=track();let got=false;
+  for(const g of["e","l"])for(const k in C[g]||{}){const c=C[g][k],o=S[g][k];
+   if(!o||c.u>o.u||(c.u===o.u&&canon(c)!==canon(o))){S[g][k]=c;delete S.q[g+"/"+k];got=true}}
+  if(got){const n=rebuild(S),changed=canon(n)!==canon(st.get("yom",null));st.set("yom",n);st.set("yomS",S);if(changed)refresh()}
+  const send={};for(const p in S.q){const[g,k]=p.split("/");send[p]=S[g][k]}
+  if(Object.keys(send).length){
+   const r=await fetch(url,{method:"PATCH",body:JSON.stringify(send)});if(!r.ok)throw r.status;
+   const now=st.get("yomS",S);
+   for(const p in send){const[g,k]=p.split("/");if(canon(now[g][k])===canon(send[p]))delete now.q[p]}
+   st.set("yomS",now)}
+ }catch(e){
+  if(box.style.display==="block"&&Date.now()-warned>60000){warned=Date.now();toastMsg(e===401||e===403?"⚠️ قاعدة البيانات رافضة اليوميات. تأكد من Rules":"⚠️ ماكو اتصال. اليوميات محفوظة وراح تنتقل بعدين",5000)}
+ }
+ syncing=false;if(again){again=false;sync()}
+}
+/* تحديث الشاشة بدون ما يضيع شي ديكتبه المستخدم */
+function refresh(){
+ if(box.style.display!=="block")return;
+ load();
+ if(edit!==null||book||/INPUT|SELECT/.test(document.activeElement.tagName)&&box.contains(document.activeElement))return;
+ draw();
+}
+const digits=s=>String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");
+const val=id=>Q(id)?digits(Q(id).value):"";
+const num=id=>+val(id);
 const f=n=>n.toLocaleString("en-US");
 const sum=(a,fn)=>a.reduce((t,x)=>t+fn(x),0);
+const bad=m=>toastMsg(m,3500);
+const add=(i,o)=>D.log.push({id:uid(),e:i,d:day,c:0,...o});
+const note=(i,txt)=>add(i,{t:"note",txt});
+const state=r=>!r?null:r.st||(r.a>0||r.c>0?"y":"n");
 function info(i){
- const e=D.e[i],L=D.log.filter(x=>x.e===i),of=t=>L.filter(x=>x.t===t);
- const debt=sum(of("debt"),x=>x.a)-sum(of("pay"),x=>x.a)-sum(L,x=>x.c||0);
- const keep=sum(of("day"),x=>x.w-x.a-x.c)-sum(of("out"),x=>x.a);
- const last=of("debt").pop(),part=last&&debt>0?Math.min(debt,Math.ceil(last.a/last.days)):0;
+ const e=D.e[i];if(e.m==="m"){e.m="d";e.w=0}
+ const L=D.log.filter(x=>x.e===i),of=t=>L.filter(x=>x.t===t);
+ const debt=sum(of("debt"),x=>x.a)-sum(of("pay"),x=>x.a)-sum(L,x=>x.c||0)+sum(of("adjD"),x=>x.a);
+ const keep=sum(of("day"),x=>x.w-x.a-x.c)-sum(of("out"),x=>x.a)+sum(of("adjK"),x=>x.a);
+ const last=of("debt").pop(),part=last&&last.days&&debt>0?Math.min(debt,Math.ceil(last.a/last.days)):0;
  const today=of("day").find(x=>x.d===day);
- const month=sum(of("sal").filter(x=>x.d.slice(0,7)===day.slice(0,7)),x=>x.a+x.c);
- let s;
- if(e.m==="m")s=month===0?["ما استلم من الراتب","r"]:month<e.w?["استلم جزء من الراتب","y"]:["استلم الراتب كامل","g"];
- else s=!today?["ما مسجل","r"]:today.a+today.c>=today.w?["استلمها كاملة","g"]:today.a+today.c>0?["استلم جزء","y"]:["يجمعها عندك","y"];
- return{e,L,debt,keep,part,last,today,month,s,left:part?Math.ceil(debt/part):0};
+ return{e,debt,keep,part,today};
 }
-const badge=s=>`<b class="bd ${s[1]}">${s[0]}</b>`;
+/* طريقة التسليم المحددة بالدفتر */
+const rule=x=>({cm:x.e.cm||(x.part?"debt":"full"),cv:x.e.cv!==undefined?x.e.cv:x.part});
+const recText=r=>state(r)==="y"
+ ?"استلم "+f(r.a)+(r.c?" · للدين "+f(r.c):"")+(r.w-r.a-r.c>0?" · مجمّع "+f(r.w-r.a-r.c):"")
+ :"ما استلم"+(r.c?" · للدين "+f(r.c):"")+(r.w-r.c>0?" · مجمّع "+f(r.w-r.c):"");
+/* s: "y" اعطيته ، "n" لم اعطه ، null الغاء */
+function mark(i,s){
+ const e=D.e[i],back=D.log.slice(),old=info(i).today;
+ if(s&&!e.w){bad("اكتب يومية "+e.n+" بالدفتر أولاً");return false}
+ D.log=D.log.filter(r=>r!==old);
+ const x=info(i);let rec=null;
+ if(s){
+  const w=e.w,{cm,cv}=rule(x),debt=Math.max(0,x.debt);let a=0,c=0;
+  if(s==="n")c=Math.min(w,debt);
+  else if(cm==="debt"){c=Math.min(cv,w,debt);a=w-c}
+  else if(cm==="keep")a=w-Math.min(cv,w);
+  else a=w;
+  if(old&&state(old)===s&&old.a===a&&old.c===c&&old.w===w){D.log=back;return true}
+  rec={t:"day",a,c,w,st:s};
+ }
+ if(old)note(i,"إلغاء: "+recText(old)+" (يوم "+old.d+")");
+ if(rec)add(i,rec);
+ const y=info(i);
+ if(y.keep<0){D.log=back;bad("سحبت من المجمّع بعد هذا اليوم، امسح السحب من السجل أولاً");return false}
+ return true;
+}
 const row=(k,v)=>`<div class="rw"><span>${k}</span><b>${v}</b></div>`;
-const inp=(id,p,v)=>`<input id="${id}" inputmode="numeric" placeholder="${p}" value="${v||""}">`;
-const btn=(a,t)=>`<button data-a="${a}">${t}</button>`;
-const KIND={day:"يومية",sal:"من الراتب",out:"سحب من المجمّع",debt:"دين",pay:"تسديد دين"};
-function detail(i){
- const x=info(i),e=x.e,dm=e.m==="d";
- let h=`<div class="box">${row("النظام",dm?"يومية":"راتب شهري")}${row(dm?"اليومية":"الراتب",f(e.w))}${dm?row("مجمّع عندك",f(x.keep)):row("استلم هذا الشهر",f(x.month))+row("الباقي من الراتب",f(Math.max(0,e.w-x.month)))}${row("الدين الباقي",f(x.debt))}${x.part?row("القسط",f(x.part)+" (باقي "+x.left+" يوم)"):""}</div>`;
- if(!e.w)h+=`<p class="bd r">اكتب اليومية أو الراتب أولاً</p>`;
- else h+=`<div class="box"><h4>${dm?"تسليم يوم "+day:"دفع من الراتب"}</h4>${inp("yA","المبلغ اللي سلمته",dm?Math.max(0,e.w-x.part):"")}${x.debt>0?inp("yC","استقطاع قسط من الدين",x.part):""}${btn("give","✅ سجّل")}${dm?btn("hold","💼 يجمعها عندي"):""}</div>`;
- if(x.keep>0)h+=`<div class="box"><h4>سحب من المجمّع</h4>${inp("yO","المبلغ")}${btn("out","سلّمه")}</div>`;
- h+=`<div class="box"><h4>دين جديد</h4>${inp("yD","مبلغ الدين")}${inp("yN","يسدده على كم يوم")}${btn("debt","سجّل الدين")}${x.debt>0?inp("yP","تسديد نقدي")+btn("pay","سجّل التسديد"):""}</div>`;
- h+=`<div class="box"><h4>تعديل معلوماته</h4>${inp("yW","اليومية أو الراتب",e.w)}<select id="yM"><option value="d">نظام يومية</option><option value="m"${dm?"":" selected"}>نظام راتب</option></select>${btn("set","حفظ")}</div>`;
- h+=`<div class="box"><h4>السجل</h4>${x.L.slice(-30).reverse().map(r=>`<div class="rw"><span>${r.d} ${KIND[r.t]}${r.days?" على "+r.days+" يوم":""}</span><b>${f(r.a)}${r.c?" + قسط "+f(r.c):""} <button class="del" data-a="del" data-id="${r.id}">✕</button></b></div>`).join("")||"فارغ"}</div>`;
- return h;
+const inp=(id,p,v)=>`<input id="${id}" inputmode="numeric" autocomplete="off" placeholder="${p}" value="${v===0||v?v:""}">`;
+const btn=(a,t,i)=>`<button data-a="${a}"${i===undefined?"":` data-x="${i}"`}>${t}</button>`;
+const opt=(v,t,sel)=>`<option value="${v}"${v===sel?" selected":""}>${t}</option>`;
+const KIND={debt:"دين جديد",pay:"تسديد دين نقدي",out:"سحب من المجمّع"};
+function panel(x){
+ let h="";
+ if(x.debt>0)h+=row("الدين",f(x.debt));
+ if(x.keep>0)h+=row("يجمعها عندي",f(x.keep));
+ if(x.today)h+=row("يوم "+day,recText(x.today));
+ return `<div class="box">${h||"ماكو دين ولا مبلغ مجمّع"}<small class="hint">اضغط مطوّلاً على الاسم للتعديل</small></div>`;
 }
+function card(i){
+ const x=info(i),s=state(x.today);
+ const right=`<button class="gv ${s||""}" data-a="give" data-x="${i}">${s==="y"?"✅ أعطيته":s==="n"?"❌ لم أعطه":"هل أعطيته؟"}</button>`;
+ return `<div><div class="line"><button class="emp" data-a="open" data-x="${i}">${x.e.n}</button>${right}</div>${cur===i?panel(x):""}</div>`;
+}
+function bookCard(i){
+ const x=info(i),e=x.e,{cm,cv}=rule(x);
+ return `<div class="box" id="bk${i}"><h4>${e.n}</h4>${row("الدين",f(x.debt))}${row("يجمعها عندي",f(x.keep))}
+ <label>اليومية</label>${inp("bW"+i,"المبلغ",e.w||"")}
+ <label>عند التسليم</label><select id="bC${i}" data-cut="${i}">${opt("full","أعطيه اليومية كاملة",cm)}${opt("debt","أستقطع منها لتسديد الدين",cm)}${opt("keep","أستقطع منها وأجمعه عندي",cm)}</select>
+ <div id="bVw${i}"${cm==="full"?" hidden":""}>${inp("bV"+i,"مبلغ الاستقطاع",cv||"")}</div>
+ ${x.today?`<p class="hint">يوم ${day}: ${recText(x.today)}</p>`:""}${btn("set","حفظ",i)}</div>`;
+}
+function sheet(i){
+ const x=info(i),e=x.e;
+ let h=`<div class="sheet"><div class="in"><div class="top"><h3>✏️ ${e.n}</h3>${btn("shut","إغلاق")}</div>
+ <div class="box"><h4>تعديل المبالغ</h4><label>مبلغ الدين</label>${inp("eD","الدين",x.debt)}<label>المبلغ اللي يجمعه عندي</label>${inp("eK","المجمّع",x.keep)}${btn("fix","حفظ التعديل")}</div>
+ <div class="box"><h4>دين جديد</h4>${inp("yD","مبلغ الدين")}${inp("yN","يسدده على كم يوم (اختياري)")}${btn("debt","سجّل الدين")}</div>`;
+ if(x.debt>0)h+=`<div class="box"><h4>تسديد دين نقدي</h4>${inp("yP","المبلغ")}${btn("pay","سجّل التسديد")}</div>`;
+ if(x.keep>0)h+=`<div class="box"><h4>سحب من المجمّع</h4>${inp("yO","المبلغ")}${btn("out","سلّمه")}</div>`;
+ return h+`</div></div>`;
+}
+function logBox(){
+ const L=D.log.slice().sort((a,b)=>b.id-a.id);
+ return `<div class="box"><h4>📜 سجل كل العمليات (${L.length})</h4>${L.map(r=>{
+  const t=new Date(r.id),when=t.toLocaleDateString("en-GB")+" "+t.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  let s=r.t==="day"?"يوم "+r.d+": "+recText(r):r.t==="note"?r.txt:r.t==="sal"?"من الراتب: "+f(r.a)+(r.c?" · للدين "+f(r.c):""):r.t==="adjD"?"تعديل الدين من "+f(r.from)+" إلى "+f(r.from+r.a):r.t==="adjK"?"تعديل المجمّع من "+f(r.from)+" إلى "+f(r.from+r.a):KIND[r.t]+": "+f(r.a)+(r.days?" على "+r.days+" يوم":"");
+  return `<div class="rw"><span><b>${D.e[r.e]?D.e[r.e].n:""}</b> — ${s}<small class="hint">${when}</small></span>${r.t==="note"?"":`<button class="del" data-a="del" data-id="${r.id}">✕</button>`}</div>`}).join("")||"فارغ"}</div>`;
+}
+const totals=()=>{const a=D.e.map((_,i)=>info(i));return row("مجموع المجمّع عندك",f(sum(a,x=>x.keep)))+row("مجموع الديون",f(sum(a,x=>x.debt)))};
 function draw(){
- const all=D.e.map((_,i)=>info(i));
- let h=`<div class="top"><h3>${book?"📒 الدفتر":"💵 اليوميات"}</h3><button data-a="book">${book?"الموظفين":"📒 الدفتر"}</button><button data-a="close">إغلاق</button></div><input type="date" id="yDay" value="${day}">`;
- if(book)h+=`<div class="box">${row("مجموع المجمّع عندك",f(sum(all,x=>x.keep)))}${row("مجموع الديون",f(sum(all,x=>x.debt)))}</div><div class="cards">${all.map(x=>`<div class="box"><h4>${x.e.n} ${badge(x.s)}</h4>${row(x.e.m==="d"?"يوميته":"راتبه",f(x.e.w))}${x.today?row("استلم اليوم",f(x.today.a))+row("قسط مستقطع",f(x.today.c)):""}${row("مجمّع عندك",f(x.keep))}${row("دينه",f(x.debt))}${x.part?row("يسدد خلال",x.left+" يوم، "+f(x.part)+" كل يوم"):""}</div>`).join("")}</div>`;
- else h+=`<div class="cards">${all.map((x,i)=>`<div><button class="emp" data-a="open" data-i="${i}"><span>${x.e.n}</span>${badge(x.s)}<small>${x.debt>0?"دين "+f(x.debt):""} ${x.keep>0?"مجمّع "+f(x.keep):""}</small></button>${cur===i?detail(i):""}</div>`).join("")}</div>`;
- if(!book)h+=`<div class="box"><h4>➕ إضافة موظف</h4><input id="yName" placeholder="اسم الموظف" autocomplete="off">${btn("new","إضافة موظف")}</div>`;
- const s=Q("yom").scrollTop;Q("yom").innerHTML=h;Q("yom").scrollTop=s;
+ let h=`<div class="top"><h3>${book?"📒 الدفتر":"💵 اليوميات"}</h3>${btn("book",book?"الموظفين":"📒 الدفتر")}${btn("close","إغلاق")}</div><input type="date" id="yDay" value="${day}">`;
+ if(book)h+=`<div class="box" id="yTot">${totals()}</div><div class="cards">${D.e.map((_,i)=>bookCard(i)).join("")}</div>`;
+ else h+=`<div class="cards">${D.e.map((_,i)=>card(i)).join("")}</div><div class="box"><h4>➕ إضافة موظف</h4><input id="yName" placeholder="اسم الموظف" autocomplete="off">${btn("new","إضافة موظف")}</div>`;
+ h+=logBox();
+ if(edit!==null)h+=sheet(edit);
+ const Y=Q("yom"),s=Y.scrollTop,sh=Y.querySelector(".sheet"),s2=sh?sh.scrollTop:0;
+ Y.innerHTML=h;Y.scrollTop=s;const ns=Y.querySelector(".sheet");if(ns)ns.scrollTop=s2;
  Q("yDay").onchange=ev=>{day=ev.target.value||iso();draw()};
 }
+let tapI=null,tapT=0,hint=0;
 function act(a,el){
+ const i=el.dataset.x===undefined?edit:+el.dataset.x;
  if(a==="close"){Q("yom").style.display="none";return}
- if(a==="book"){book=!book;return draw()}
- if(a==="open"){const i=+el.dataset.i;cur=cur===i?null:i;return draw()}
- if(a==="new"){const n=Q("yName").value.replace(/[<>&"]/g,"").trim();if(!n)return toastMsg("اكتب اسم الموظف",3000);load();if(D.e.some(e=>e.n===n))return toastMsg("الاسم موجود",3000);D.e.push({n,w:0,m:"d"});cur=D.e.length-1;return save()}
- if(a==="del"){if(!el.dataset.ok){el.dataset.ok=1;el.textContent="أكيد؟";return}load();D.log=D.log.filter(r=>r.id!==+el.dataset.id);return save()}
- const x=info(cur),add=o=>D.log.push({id:Date.now(),e:cur,d:day,c:0,...o}),bad=m=>toastMsg(m,3000);
- if(a==="set"){D.e[cur].w=num("yW");D.e[cur].m=Q("yM").value}
- else if(a==="give"||a==="hold"){
-  const dm=x.e.m==="d",paid=a==="hold"?0:num("yA"),c=a==="give"&&Q("yC")?num("yC"):0,max=dm?x.e.w:x.e.w-x.month;
-  if(dm&&x.today)return bad("هذا اليوم مسجل، امسحه من السجل أولاً");
-  if(c>x.debt)return bad("القسط أكبر من الدين");
-  if(paid+c>max)return bad("المبلغ أكبر من المستحق");
-  if(a==="give"&&!paid&&!c)return bad("اكتب المبلغ");
-  add({t:dm?"day":"sal",a:paid,c,w:x.e.w})}
- else{
+ if(a==="book"){book=!book;cur=null;return draw()}
+ if(a==="open"){cur=cur===i?null:i;return draw()}
+ if(a==="shut"){edit=null;return draw()}
+ if(a==="give"){
+  clearTimeout(hint);const now=Date.now();
+  if(tapI!==i||now-tapT>500){tapI=i;tapT=now;hint=setTimeout(()=>toastMsg("اضغط مرتين حتى تتغير",2000),520);return}
+  tapI=null;load();const s=state(info(i).today);
+  if(mark(i,s===null?"y":s==="y"?"n":null)){save();const r=info(i).today;toastMsg(r?D.e[i].n+": "+recText(r):"انلغى تسجيل "+D.e[i].n,3000)}
+  else{load();draw()}
+  return;
+ }
+ if(a==="new"){const n=Q("yName").value.replace(/[<>&"]/g,"").trim();if(!n)return bad("اكتب اسم الموظف");load();if(D.e.some(e=>e.n===n))return bad("الاسم موجود");D.e.push({n,w:0,m:"d"});note(D.e.length-1,"إضافة موظف");return save()}
+ if(a==="del"){
+  if(!el.dataset.ok){el.dataset.ok=1;el.textContent="أكيد؟";return}
+  load();const r=D.log.find(r=>r.id===+el.dataset.id);if(!r)return draw();
+  D.log=D.log.filter(q=>q!==r);const y=info(r.e);
+  if(y.keep<0||y.debt<0){load();return bad("ما ينمسح، أكو عملية بعدها تعتمد عليه")}
+  note(r.e,"مسح من السجل: "+(r.t==="day"?recText(r):(KIND[r.t]||(r.t==="sal"?"من الراتب":"تعديل"))+" "+f(r.a)));return save()}
+ load();const x=info(i),e=x.e;
+ if(a==="set"){
+  const w=num("bW"+i),cm=Q("bC"+i).value,cv=num("bV"+i);
+  if(cm!=="full"){if(!cv)return bad("اكتب مبلغ الاستقطاع");if(cv>w)return bad("الاستقطاع أكبر من اليومية")}
+  const back=JSON.stringify(D),changed=e.w!==w||e.cm!==cm||e.cv!==cv;
+  Object.assign(e,{w,cm,cv});
+  if(changed)note(i,"الدفتر: "+"يومية "+f(w)+(cm!=="full"?" · استقطاع "+f(cv)+(cm==="debt"?" للدين":" للمجمّع"):""));
+  /* اذا اليوم مسجل "اعطيته" يتحدث حسب الدفتر */
+  if(state(info(i).today)==="y"&&!mark(i,"y")){D=JSON.parse(back);return}
+  store();
+  /* نحدث هذا الكارت فقط حتى ما يضيع المكتوب بالباقي */
+  const t=document.createElement("div");t.innerHTML=bookCard(i);Q("bk"+i).replaceWith(t.firstElementChild);
+  Q("yTot").innerHTML=totals();const lb=Q("yom").querySelector(".cards").nextElementSibling;lb.outerHTML=logBox();
+  return toastMsg("✓ انحفظ",2000)}
+ if(a==="fix"){
+  let done=false;
+  for(const [id,t,old] of [["eD","adjD",x.debt],["eK","adjK",x.keep]]){if(val(id)===""||Q(id).value===Q(id).defaultValue)continue;const v=num(id);if(v!==old){add(i,{t,a:v-old,from:old});done=true}}
+  if(!done)return bad("ماكو تغيير");edit=null;return save()}
+ {
   const v=num({out:"yO",debt:"yD",pay:"yP"}[a]);if(!v)return bad("اكتب المبلغ");
   if(a==="out"&&v>x.keep||a==="pay"&&v>x.debt)return bad("المبلغ أكبر من الباقي");
-  if(a==="debt"){const days=num("yN");if(!days)return bad("اكتب عدد الأيام");add({t:a,a:v,days})}else add({t:a,a:v})}
- save();
+  if(a==="debt"){const days=num("yN");add(i,{t:a,a:v,days});if(days){e.cm="debt";e.cv=Math.ceil(v/days)}}else add(i,{t:a,a:v})}
+ edit=null;save();
 }
 const box=document.createElement("div");box.id="yom";document.body.appendChild(box);
-box.onclick=ev=>{const b=ev.target.closest("[data-a]");if(b)act(b.dataset.a,b)};
-const openYom=()=>gate(()=>{load();day=iso();cur=null;book=false;box.style.display="block";draw()});
+setTimeout(sync,1500);setInterval(()=>{if(!document.hidden)sync()},10000);
+let timer=0,longed=false,px=0,py=0;
+const stop=()=>clearTimeout(timer);
+box.addEventListener("pointerdown",ev=>{longed=false;stop();const b=ev.target.closest(".emp");if(!b)return;px=ev.clientX;py=ev.clientY;timer=setTimeout(()=>{longed=true;load();edit=+b.dataset.x;draw()},550)});
+box.addEventListener("pointermove",ev=>{if(Math.hypot(ev.clientX-px,ev.clientY-py)>10)stop()});
+["pointerup","pointercancel"].forEach(n=>box.addEventListener(n,stop));
+box.addEventListener("contextmenu",ev=>{if(ev.target.closest(".emp"))ev.preventDefault()});
+box.addEventListener("change",ev=>{const i=ev.target.dataset.cut;if(i!==undefined)Q("bVw"+i).hidden=ev.target.value==="full"});
+box.onclick=ev=>{if(longed){longed=false;return}const b=ev.target.closest("[data-a]");if(b)act(b.dataset.a,b)};
+const openYom=()=>{load();day=iso();cur=null;edit=null;book=false;box.style.display="block";draw();sync()};
 const hid=document.createElement("div");hid.hidden=true;document.body.appendChild(hid);
 const first=Q("hist"),host=first.parentNode,mb=document.createElement("button");mb.className="opt";mb.textContent="⚙️ إدارة";mb.style.cssText="background:var(--ac);color:var(--ac2);margin:8px 0 0";
 const links=[...host.querySelectorAll("button.link")];host.appendChild(mb);links.forEach(b=>hid.appendChild(b));
-mb.onclick=()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.innerHTML="";
- const add=(t,fn)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{Q("md").classList.remove("on");fn()};o.appendChild(b)};
- links.forEach(b=>add(b.textContent,()=>b.click()));add("💵 يوميات",openYom);Q("md").classList.add("on")};
+mb.onclick=()=>gate(()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.innerHTML="";
+ const item=(t,fn)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{Q("md").classList.remove("on");fn()};o.appendChild(b)};
+ links.forEach(b=>item(b.textContent,()=>b.click()));item("💵 يوميات",openYom);Q("md").classList.add("on")});
 })();
 </script>
 <style>
@@ -625,12 +777,16 @@ mb.onclick=()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.innerHTML="";
 #yom button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:var(--ac2)}
 #yom input,#yom select{width:100%;box-sizing:border-box;margin:0 0 6px;font-size:16px}#yom #yDay{margin:8px 0}
 #yom .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;align-items:start}
-#yom .emp{display:flex;flex-wrap:wrap;gap:6px;width:100%;justify-content:space-between;align-items:center;background:var(--card);color:var(--tx);font-size:19px}
-#yom .emp small{width:100%;text-align:start;color:var(--mut)}
+#yom .line{display:flex;gap:6px;align-items:stretch}
+#yom .emp{flex:1;text-align:start;background:var(--card);color:var(--tx);font-size:19px;min-height:56px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#yom .gv{width:135px;background:var(--bd);color:var(--tx)}#yom .gv.y{background:#15803d;color:#fff}#yom .gv.n{background:#b91c1c;color:#fff}
 #yom .box{background:var(--card);border-radius:12px;padding:10px;margin:6px 0}#yom h4{margin:0 0 6px}
-#yom .rw{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--bd)}
-#yom .bd{font-size:13px;border-radius:20px;padding:3px 10px;color:#fff}.bd.g{background:#15803d}.bd.y{background:#b45309}.bd.r{background:#b91c1c}
-#yom .del{padding:2px 8px;background:var(--bd);color:var(--tx)}
+#yom label{display:block;font-size:14px;color:var(--mut);margin:4px 0 2px}
+#yom .rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--bd)}
+#yom .hint{display:block;font-size:13px;color:var(--mut);margin:4px 0}
+#yom .del{padding:2px 10px;background:var(--bd);color:var(--tx)}
+#yom .sheet{position:fixed;inset:0;z-index:2;overflow:auto;background:var(--bg);padding:calc(10px + env(safe-area-inset-top,0px)) 10px calc(30px + env(safe-area-inset-bottom,0px))}
+#yom .sheet .in{max-width:480px;margin:auto}
 </style>
 </body>
 </html>
