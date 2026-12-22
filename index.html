@@ -175,8 +175,10 @@ function tabs(){
 function setType(k){type=k;tabs();menu();cart.forEach(c=>{if(c.auto)return;const b=c.name.split(" - ")[0],m=MENU.find(x=>x.n===b);if(m)c.pr=priceFor(m,c.name.slice(b.length+3))});render()}
 function menu(){
  $("cats").innerHTML=CATS.map(([k,l])=>`<button class="${k===cat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
- $("menu").innerHTML=MENU.map((m,i)=>(m.c==="*"||m.c===cat)&&!m.hide&&!off[m.n]&&(!m.only||m.only===type)?`<button class="item" data-i="${i}" onclick="tap(${i})">${m.n}<small>${m.grp?"▾":price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;"}</small></button>`:"").join("");
+ $("menu").innerHTML=MENU.map((m,i)=>[m,i]).sort((a,b)=>cat==="l"?rankL(a[0])-rankL(b[0]):0).map(([m,i])=>(m.c==="*"||m.c===cat)&&!m.hide&&!off[m.n]&&(!m.only||m.only===type)?`<button class="item" data-i="${i}" onclick="tap(${i})">${m.n}<small>${m.grp?"▾":price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;"}</small></button>`:"").join("");
 }
+const LORD=["تمن ومرق","دجاجه ام ال15","دجاجه ام 20","نص دجاج ع التمن","ربع ع التمن","ربع مكحل","ربع ناشف","تشريب اجنحه","تشريب دجاج","دليميه بدون","لحم","سمج","صواني عليهه دجاج او لحم","تشريب ضيافة","مشروبات","كاسة مرق"];
+const rankL=m=>{const i=LORD.indexOf(m.n);return i<0?LORD.length:i};
 function setCat(k){cat=k;menu()}
 let ms=[];
 function tgS(i,j){if(j===0){sel.push([0]);ms=[];step(i);return}const cur=MENU[i].st[sel.length],mx=cur===S?(MENU[i].mx||2):2,p=ms.indexOf(j);if(p>=0)ms.splice(p,1);else{if(ms.length>=mx)ms.shift();ms.push(j)}step(i)}
@@ -193,7 +195,7 @@ function step(i){
  if(m.dl&&k)m.st[1]=sel[0]===0?{t:"السوب",o:["احمر","اصفر"]}:S;
  if(k>=m.st.length){add(i,sel.map((j,x)=>Array.isArray(j)?j.map(y=>m.st[x].o[y]).join(" + "):m.st[x].o[j]).join(" - "));return}
  $("mt").textContent=m.n+" — "+m.st[k].t+(m.st[k]===S?((m.mx||2)===2?" (واحد أو اثنين)":" (لحد "+m.mx+" مرق)"):m.st[k]===R?" (واحد أو اثنين)":"");
- $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>`<button class="opt" style="${ms.includes(j)?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" onclick="tgS(${i},${j})">${ms.includes(j)?"✓ ":""}${o}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
+ $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>j&&off[(m.st[k]===S?"S:":"R:")+o]?"":`<button class="opt" style="${ms.includes(j)?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" onclick="tgS(${i},${j})">${ms.includes(j)?"✓ ":""}${o}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
  $("md").classList.add("on");
 }
 {let t;const stop=()=>clearTimeout(t);
@@ -208,8 +210,9 @@ let off=st.get('off',{});
 const offUrl=()=>{const c=st.get('link',null);return c?sha('link|'+c.code).then(h=>'https://karkhi-default-rtdb.firebaseio.com/k/'+h.slice(0,40)+'/off.json'):Promise.resolve(null)};
 async function pullOff(){try{const u=await offUrl();if(!u||st.get('offDirty'))return pushOff();const r=await fetch(u);if(!r.ok)return;const v=await r.json();const n=v?JSON.parse(v):{};if(JSON.stringify(n)!==JSON.stringify(off)){off=n;st.set('off',off);menu();render()}}catch(e){}}
 async function pushOff(){try{const u=await offUrl();if(!u||!st.get('offDirty'))return;const r=await fetch(u,{method:'PUT',body:JSON.stringify(JSON.stringify(off))});if(r.ok)st.set('offDirty',false);else toastMsg('الإطفاء انحفظ بهذا الجهاز بس',3000)}catch(e){}}
-function avail(){$("mt").textContent="اختيار الموجود";$("mo").innerHTML=MENU.map((m,i)=>`<button class="opt" onclick="tgOff(${i})" style="display:flex;justify-content:space-between"><span>${m.n}</span><b style="color:${off[m.n]?'#c0392b':'#178a4c'}">${off[m.n]?'⭕ طافي':'🟢 شغال'}</b></button>`).join("");const c=$("mo").parentElement;c.style.maxHeight='85vh';c.style.overflowY='auto';$("md").classList.add("on")}
-function tgOff(i){const n=MENU[i].n,c=$("mo").parentElement,y=c.scrollTop;off[n]=!off[n];if(!off[n])delete off[n];st.set('off',off);st.set('offDirty',true);pushOff();menu();render();avail();c.scrollTop=y}
+function avail(){const row=(k,n)=>`<button class="opt" onclick="tgOff('${k}')" style="display:flex;justify-content:space-between"><span>${n}</span><b style="color:${off[k]?'#c0392b':'#178a4c'}">${off[k]?'⭕ طافي':'🟢 شغال'}</b></button>`,head=t=>`<h3 style="margin:10px 0 6px">${t}</h3>`;
+$("mt").textContent="اختيار الموجود";$("mo").innerHTML=head("التمن")+RICE.slice(1).map(n=>row("R:"+n,n)).join("")+head("المرق")+SOUP.slice(1).map(n=>row("S:"+n,n)).join("")+head("الأصناف")+MENU.map(m=>row(m.n,m.n)).join("");const c=$("mo").parentElement;c.style.maxHeight='85vh';c.style.overflowY='auto';$("md").classList.add("on")}
+function tgOff(n){const c=$("mo").parentElement,y=c.scrollTop;off[n]=!off[n];if(!off[n])delete off[n];st.set('off',off);st.set('offDirty',true);pushOff();menu();render();avail();c.scrollTop=y}
 function initOff(btn){const b=document.createElement("button");b.className="link";b.style.marginInlineStart="16px";b.textContent="✅ اختيار الموجود";b.onclick=avail;btn.after(b);setTimeout(pullOff,0);setInterval(pullOff,10000)}
 function addSp(){
  const t=$("spt").value.trim().replace(/</g,"&lt;");if(!t)return;
