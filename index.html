@@ -180,7 +180,7 @@ const T=[];[["دجاج",["نص","ربع"],[[7,3,14000,10000],[10,4,17000,14000]]
 grp("صواني عليهه دجاج او لحم",T);
 G("دليميه بدون",{dl:1,st:[{t:"وياها",o:["سوب","مرق"]},S]})}
 const TYPES=[["hall","صالة"],["halltake","سفري بالصالة"],["take","سفري بالدراجة"],["tray","صواني"]];
-let type="hall",cat="b",sel=[],cart=[],edit=false,prices={},seq=1;
+let type="halltake",cat="b",sel=[],cart=[],edit=false,prices={},seq=1;
 const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 prices=st.get("prices2",{});seq=st.get("seq",1);
 const $=id=>document.getElementById(id);
@@ -194,7 +194,7 @@ const price=m=>priceFor(m,"");
 const fmt=n=>n.toLocaleString("en-US");
 
 function tabs(){
- $("tabs").innerHTML=TYPES.filter(t=>!(location.hash==="#take"&&(t[0]==="hall"||t[0]==="halltake"))).map(([k,l])=>`<button class="${k===type?"on":""}" onclick="setType('${k}')">${l}</button>`).join("");
+ $("tabs").innerHTML=TYPES.filter(t=>t[0]!=="hall"&&!(location.hash==="#take"&&t[0]==="halltake")).map(([k,l])=>`<button class="${k===type?"on":""}" onclick="setType('${k}')">${l}</button>`).join("");
  $("warn").style.display="none";$("tbl").style.display=type==="hall"?"block":"none";$("ref").style.display=(type==="hall"||type==="halltake")?"none":"block";$("ref").placeholder=type==="take"?"اسم الزبون":"اسم الزبون / العنوان";$("ph").style.display=type==="take"?"block":"none";$("fare").style.display=type==="take"?"block":"none";sugg();
 }
 function setType(k){type=k;tabs();menu();cart.forEach(c=>{if(c.auto||c.cp)return;const b=c.name.split(" - ")[0],m=MENU.find(x=>x.n===b);if(m)c.pr=priceFor(m,c.name.slice(b.length+3))});render()}
@@ -345,7 +345,7 @@ let DB=null,ORD=[];
 const getO=()=>DB?ORD:st.get("orders",[]);
 function saveOrder(l,r){const x={id:seq-1,ts:Date.now(),k:type,l,r,t:sum(),fare:fareV(),note:$("note").value.trim(),items:cart.map(c=>({name:c.name,pr:c.pr,q:c.q})),h:$("rc").innerHTML};if(type!=="hall"&&type!=="halltake")x.paid=false;if(type==="take"||type==="tray"){let nm=$("ref").value.trim(),ph=type==="take"?$("ph").value.trim():"";if(!ph){const sp=splitRef(nm);nm=sp[0];ph=sp[1]}x.nm=nm;x.ph=ph}const lk=st.get("link",null);if(lk&&!lk.main)x.pq=Date.now();const o=st.get("orders",[]);o.push(x);st.set("orders",o);if(DB){DB.collection("orders").doc(String(x.ts)).set(x).catch(()=>{});ORD=ORD.concat([x])}ring([x])}
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
-let hf="hall",hd=new Date();
+let hf="halltake",hd=new Date();
 function setHf(k){hf=k;hist()}
 function setDay(n){hd=new Date(hd.getFullYear(),hd.getMonth(),hd.getDate()+n);hist()}
 function pickDay(v){if(!v)return;hd=new Date(v+"T00:00:00");hist()}
@@ -424,12 +424,11 @@ if(LOGO.complete&&LOGO.naturalWidth){const lw=340,lh=lw*LOGO.naturalHeight/LOGO.
 line();text('طلب جديد للمطبخ',W/2,y+28,42);y+=56;line();
 [['الوقت',time,482],['التاريخ',date,288],['رقم الطلب','#'+no,94]].forEach(([a,b,X],i)=>{text(a,X,y+20,27);text(b,X,y+66,i===2?42:31,'center','ltr')});
 dash(192,y,192,y+92);dash(384,y,384,y+92);y+=92;line();
-const tt='نوع الطلب : '+(type==='صواني'?'صينيه':type),bike=type==='سفري'||type==='سفري بالدراجة',bag=type==='سفري بالصالة',tray=type==='صواني',hall=type==='صالة',ic=bike||bag||tray||hall,cx=ic?W/2-40:W/2;text(tt,cx,y+28,tt.length>18?32:40);
+const tt='نوع الطلب : '+(type==='صواني'?'صينيه':type),bike=type==='سفري'||type==='سفري بالدراجة',bag=type==='سفري بالصالة',tray=type==='صواني',ic=bike||bag||tray,cx=ic?W/2-40:W/2;text(tt,cx,y+28,tt.length>18?32:40);
 if(ic){const bx=cx+x.measureText(tt).width/2+16;x.save();x.translate(bx-62,y-6);
 if(bike)x.drawImage(ART,62,9,64,54);
 if(bag){x.beginPath();x.moveTo(78,24);x.lineTo(126,24);x.lineTo(132,60);x.lineTo(72,60);x.fill();x.lineWidth=5;x.beginPath();x.moveTo(89,24);x.lineTo(89,20);x.arc(102,20,13,Math.PI,0);x.lineTo(115,24);x.stroke()}
-if(tray){x.beginPath();x.arc(102,46,32,Math.PI,0);x.fill();x.beginPath();x.arc(102,12,6,0,7);x.fill();x.fillRect(62,50,80,7)}
-if(hall){const seg=(w,...a)=>{x.lineWidth=w;x.beginPath();a.forEach(([u,v],i)=>i?x.lineTo(u,v):x.moveTo(u,v));x.stroke()};x.beginPath();x.arc(84,16,9,0,7);x.fill();seg(11,[80,28],[76,46],[96,46],[96,62]);seg(6,[82,33],[98,38],[108,36]);seg(5,[64,26],[66,50],[84,50]);seg(5,[66,50],[66,62]);seg(6,[104,40],[140,40]);seg(5,[122,40],[122,62]);seg(5,[110,62],[134,62])}x.restore()}
+if(tray){x.beginPath();x.arc(102,46,32,Math.PI,0);x.fill();x.beginPath();x.arc(102,12,6,0,7);x.fill();x.fillRect(62,50,80,7)}x.restore()}
 y+=58;line();
 y+=4;x.beginPath();if(x.roundRect)x.roundRect(P,y,W-2*P,56,14);else x.rect(P,y,W-2*P,56);x.fill();
 x.fillStyle='#fff';text('الصنف',W-40,y+29,31,'right');text('الكمية',80,y+29,31);x.fillStyle='#000';y+=62;
