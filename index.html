@@ -172,7 +172,7 @@ function tabs(){
  $("tabs").innerHTML=TYPES.filter(t=>!(location.hash==="#take"&&(t[0]==="hall"||t[0]==="halltake"))).map(([k,l])=>`<button class="${k===type?"on":""}" onclick="setType('${k}')">${l}</button>`).join("");
  $("warn").style.display="none";$("tbl").style.display=type==="hall"?"block":"none";$("ref").style.display=(type==="hall"||type==="halltake")?"none":"block";$("ref").placeholder=type==="take"?"اسم الزبون":"اسم الزبون / العنوان";$("ph").style.display=type==="take"?"block":"none";$("fare").style.display=type==="take"?"block":"none";sugg();
 }
-function setType(k){type=k;tabs();menu();cart.forEach(c=>{if(c.auto)return;const b=c.name.split(" - ")[0],m=MENU.find(x=>x.n===b);if(m)c.pr=priceFor(m,c.name.slice(b.length+3))});render()}
+function setType(k){type=k;tabs();menu();cart.forEach(c=>{if(c.auto||c.cp)return;const b=c.name.split(" - ")[0],m=MENU.find(x=>x.n===b);if(m)c.pr=priceFor(m,c.name.slice(b.length+3))});render()}
 function menu(){
  $("cats").innerHTML=CATS.map(([k,l])=>`<button class="${k===cat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
  $("menu").innerHTML=MENU.map((m,i)=>[m,i]).sort((a,b)=>cat==="l"?rankL(a[0])-rankL(b[0]):0).map(([m,i])=>(m.c==="*"||m.c===cat)&&!m.hide&&!off[m.n]&&(!m.only||m.only===type)?`<button class="item" data-i="${i}" onclick="tap(${i})">${m.n}<small>${m.grp?"▾":price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;"}</small></button>`:"").join("");
@@ -204,8 +204,8 @@ document.addEventListener('pointerdown',e=>{held=false;const b=e.target.closest(
 document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-i]'))e.preventDefault()})}
 function orderPrice(m){const c0=m.pp?Object.entries(m.pp).map(([k,v])=>k+" "+fmt(v)).join(" / "):fmt(price(m));
- $("mt").textContent=m.n+" — "+c0;$("mo").innerHTML='<input id="ov" inputmode="numeric" placeholder="سعر لهذا الطلب فقط" style="margin-bottom:8px"><button class="opt" id="ook">حفظ</button>';$("md").classList.add("on");
- $("ook").onclick=()=>{const v=$("ov").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");if(v!==""){op[m.n]=+v;cart.forEach(c=>{if(!c.auto&&c.name.split(" - ")[0]===m.n)c.pr=+v});menu();render()}$("md").classList.remove("on")}}
+ $("mt").textContent=m.n+" — "+c0;$("mo").innerHTML='<input id="ov" inputmode="numeric" placeholder="السعر لهذا الطلب" style="margin-bottom:8px"><button class="opt" id="ook">إضافة للطلب</button>';$("md").classList.add("on");
+ $("ook").onclick=()=>{const v=$("ov").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");$("md").classList.remove("on");if(v!==""){once={n:m.n,v:+v};tap(MENU.indexOf(m))}}}
 let off=st.get('off',{});
 const offUrl=()=>{const c=st.get('link',null);return c?sha('link|'+c.code).then(h=>'https://karkhi-default-rtdb.firebaseio.com/k/'+h.slice(0,40)+'/off.json'):Promise.resolve(null)};
 async function pullOff(){try{const u=await offUrl();if(!u||st.get('offDirty'))return pushOff();const r=await fetch(u);if(!r.ok)return;const v=await r.json();const n=v?JSON.parse(v):{};if(JSON.stringify(n)!==JSON.stringify(off)){off=n;st.set('off',off);menu();render()}}catch(e){}}
@@ -214,15 +214,17 @@ function avail(){const row=(k,n)=>`<button class="opt" onclick="tgOff('${k}')" s
 $("mt").textContent="اختيار الموجود";$("mo").innerHTML=head("التمن")+RICE.slice(1).map(n=>row("R:"+n,n)).join("")+head("المرق")+SOUP.slice(1).map(n=>row("S:"+n,n)).join("")+head("الأصناف")+MENU.map(m=>row(m.n,m.n)).join("");const c=$("mo").parentElement;c.style.maxHeight='85vh';c.style.overflowY='auto';$("md").classList.add("on")}
 function tgOff(n){const c=$("mo").parentElement,y=c.scrollTop;off[n]=!off[n];if(!off[n])delete off[n];st.set('off',off);st.set('offDirty',true);pushOff();menu();render();avail();c.scrollTop=y}
 function initOff(btn){const b=document.createElement("button");b.className="link";b.style.marginInlineStart="16px";b.textContent="✅ اختيار الموجود";b.onclick=avail;btn.after(b);setTimeout(pullOff,0);setInterval(pullOff,10000)}
+let once=null;
+$("mx").addEventListener("click",()=>once=null);
 function addSp(){
  const t=$("spt").value.trim().replace(/</g,"&lt;");if(!t)return;
  const pr=+($("spp")?$("spp").value:"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");cart.push({name:"✍️ "+t,pr,q:1});$("md").classList.remove("on");render();
 }
 function add(i,s){
  $("md").classList.remove("on");
- const m=MENU[i],name=m.n+(s?" - "+s:""),pr=priceFor(m,s);
- const x=cart.find(c=>c.name===name);
- x?x.q++:cart.push({name,pr,q:1});
+ const m=MENU[i],name=m.n+(s?" - "+s:""),cp=!!(once&&once.n===m.n),pr=cp?once.v:priceFor(m,s);once=null;
+ const x=cart.find(c=>c.name===name&&c.pr===pr&&!c.cp===!cp);
+ x?x.q++:cart.push({name,pr,q:1,cp});
  render();
 }
 function ch(i,d){cart[i].q+=d;if(cart[i].q<=0)cart.splice(i,1);render()}
