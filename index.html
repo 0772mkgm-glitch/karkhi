@@ -710,8 +710,9 @@ function draw(){
  Y.innerHTML=h;Y.scrollTop=s;const ns=Y.querySelector(".sheet");if(ns)ns.scrollTop=s2;
  Q("yDay").onchange=ev=>{day=ev.target.value||iso();draw()};
 }
-let logOpen=false;
+let logOpen=false,burst=null;
 function act(a,el){
+ if(a!=="give"&&a!=="open"&&a!=="log")burst=null;
  const i=el.dataset.x===undefined?edit:+el.dataset.x;
  if(a==="close"){Q("yom").style.display="none";return}
  if(a==="book"){book=!book;cur=null;return draw()}
@@ -719,8 +720,18 @@ function act(a,el){
  if(a==="shut"){edit=null;return draw()}
  if(a==="log"){logOpen=!logOpen;return draw()}
  if(a==="give"){
-  load();const s=state(info(i).today);
-  if(mark(i,s===null?"y":s==="y"?"n":null)){save();const r=info(i).today;toastMsg(r?D.e[i].n+": "+recText(r):"انلغى تسجيل "+D.e[i].n,3000)}
+  load();const old=info(i).today,s=state(old),k=i+"|"+day,now=Date.now();
+  /* الدوسات المتتالية خلال دقيقة تنحسب تغيير واحد بالسجل */
+  if(!burst||burst.k!==k||now-burst.at>60000)burst={k,before:old,note:null};
+  const ids=new Set(D.log.map(r=>r.id));
+  if(mark(i,s===null?"y":s==="y"?"n":null)){
+   D.log=D.log.filter(r=>r.id!==burst.note&&!(r.t==="note"&&!ids.has(r.id)));burst.note=null;burst.at=now;
+   const q=burst.before,r=info(i).today;
+   if(q){
+    if(r&&state(r)===state(q)&&r.a===q.a&&r.c===q.c&&r.w===q.w)D.log=D.log.map(x=>x===r?q:x);
+    else{note(i,"إلغاء: "+recText(q)+" (يوم "+q.d+")");burst.note=lid}
+   }
+   save();toastMsg(r?D.e[i].n+": "+recText(r):"انلغى تسجيل "+D.e[i].n,3000)}
   else{load();draw()}
   return;
  }
