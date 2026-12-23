@@ -237,7 +237,7 @@ function tap(i){
 function step(i){
  const m=MENU[i],k=sel.length;
  if(m.dl&&k)m.st[1]=sel[0]===0?{t:"السوب",o:["احمر","اصفر"]}:S;
- if(k>=m.st.length){add(i,sel.map((j,x)=>(m.st[x]===R?"تمن: ":m.st[x]===S?"مرق: ":"")+(Array.isArray(j)?j.map(y=>m.st[x].o[y]).join(" + "):m.st[x].o[j])).join(" - "));return}
+ if(k>=m.st.length){add(i,sel.map((j,x)=>(m.st[x]===R?"التمن: ":m.st[x]===S?"المرق: ":"")+(Array.isArray(j)?j.map(y=>m.st[x].o[y]).join(" + "):m.st[x].o[j])).join(" - "));return}
  $("mt").textContent=m.n+" — "+m.st[k].t+(m.st[k]===S?" (اختار شكد ما تريد)":m.st[k]===R?" (واحد أو اثنين)":"");
  $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>j&&off[(m.st[k]===S?"S:":"R:")+o]?"":`<button class="opt" style="${ms.includes(j)?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" onclick="tgS(${i},${j})">${ms.includes(j)?"✓ ":""}${o}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
  $("md").classList.add("on");
@@ -432,7 +432,7 @@ if(tray){x.beginPath();x.arc(102,46,32,Math.PI,0);x.fill();x.beginPath();x.arc(1
 y+=58;line();
 y+=4;x.beginPath();if(x.roundRect)x.roundRect(P,y,W-2*P,56,14);else x.rect(P,y,W-2*P,56);x.fill();
 x.fillStyle='#fff';text('الصنف',W-40,y+29,31,'right');text('الكمية',80,y+29,31);x.fillStyle='#000';y+=62;
-items.forEach(([n,q])=>{const L=wrap(n,W-200,38),h=L.length*54;L.forEach((s,i)=>text(s,W-30,y+30+i*54,38,'right'));text(q,80,y+30,40);y+=h;line()});
+items.forEach(([n,q])=>{const P2=n.split(/ - (?=(?:التمن|المرق): )/),L=[P2[0],...P2.slice(1).sort((a,b)=>b.startsWith("المرق")-a.startsWith("المرق"))].flatMap(v=>wrap(v,W-200,38)),h=L.length*54;L.forEach((s,i)=>text(s,W-30,y+30+i*54,38,'right'));text(q,80,y+30,40);y+=h;line()});
 if(karwa){text('الكروه',W-30,y+28,38,'right');text(karwa,30,y+28,40,'left','ltr');y+=56;line()}
 if(total){text('المجموع',W-30,y+28,42,'right');text(total,30,y+28,46,'left','ltr');y+=56;line()}
 if(note){text('ملاحظات:',W-30,y+24,34,'right');y+=52;wrap(note,W-60,34).forEach(s=>{text(s,W-30,y+24,34,'right');y+=50});line()}
