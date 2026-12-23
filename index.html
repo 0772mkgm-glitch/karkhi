@@ -181,7 +181,7 @@ grp("صواني عليهه دجاج او لحم",T);
 G("دليميه بدون",{dl:1,st:[{t:"وياها",o:["سوب","مرق"]},S]})}
 const TYPES=[["hall","صالة"],["halltake","سفري بالصالة"],["take","سفري بالدراجة"],["tray","صواني"]];
 let type="halltake",cat="b",sel=[],cart=[],edit=false,prices={},seq=1;
-const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){try{toastMsg('⚠️ ما انحفظ! ذاكرة الجهاز ممتلئة',6000)}catch(_){}}}};
 prices=st.get("prices2",{});seq=st.get("seq",1);
 const $=id=>document.getElementById(id);
 const TRAYP={"مخلمة":3000,"باقلاء":3000,"باسطرمة":3000,"عروگ وبيض":3000,"بيض ولحم":3000,"حميسة":3000,"بيض وبطاطا":3000,"بيض وطماطة":3000,"كبة":3500,"بيض وبصل":3000,"نفر بيض عيون":2500,"نفر بيض خبط":2500,"شوربة":2000,"قوزي":18000,"تشريب لحم":18000,"دليميه لحم":18000,"دجاجه ام ال15":15000,"دجاجه ام 20":20000,"نص دجاج ع التمن":10000,"ربع ع التمن":7000,"ربع مكحل":5000,"ربع ناشف":4000,"سمج":10000,"تشريب اجنحه":5000,"تشريب دجاج":5000,"تمن ومرق":3500,"صينيه ام ال7":7000,"صينيه ام ال10":10000,"دليميه ام ال7":7000,"دليميه ام ال10":10000};
@@ -294,7 +294,7 @@ function lastO(){const o=getO().slice().sort((a,b)=>b.ts-a.ts)[0],e=$('lastord')
 const nz=s=>String(s||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();
 const PHRE=/\+?[0-9٠-٩][0-9٠-٩ \-]{6,}[0-9٠-٩]/;
 function splitRef(r){const p=(String(r||"").match(PHRE)||[""])[0];return [String(r||"").replace(p,"").replace(/^[\s\/\-،,]+|[\s\/\-،,]+$/g,"").trim(),p.trim()]}
-function custs(k){const m={};getO().slice().sort((a,b)=>a.ts-b.ts).forEach(x=>{if(kf(x)!==k)return;let n=x.nm,p=x.ph;if(n===undefined){const s=splitRef(x.r);n=s[0];p=s[1]}n=String(n||"").trim();if(!n)return;const key=nz(n),e=m[key]||(m[key]={n,p:[],c:0,ts:0});e.n=n;e.c++;e.ts=x.ts;p=String(p||"").trim();if(p){const i=e.p.indexOf(p);if(i>=0)e.p.splice(i,1);e.p.unshift(p)}});return m}
+function custs(k){const m={};Object.values(st.get('cust',{})).forEach(e=>{if(e.k===k)m[nz(e.n)]={n:e.n,p:[...(e.p||[])],c:e.c,ts:e.ts}});getO().slice().sort((a,b)=>a.ts-b.ts).forEach(x=>{if(kf(x)!==k)return;let n=x.nm,p=x.ph;if(n===undefined){const s=splitRef(x.r);n=s[0];p=s[1]}n=String(n||"").trim();if(!n)return;const key=nz(n),e=m[key]||(m[key]={n,p:[],c:0,ts:0});e.n=n;e.c++;e.ts=x.ts;p=String(p||"").trim();if(p){const i=e.p.indexOf(p);if(i>=0)e.p.splice(i,1);e.p.unshift(p)}});return m}
 let _sg=[],_pg=[];
 function sugg(){const sg=$("sg"),pg=$("pg");sg.innerHTML="";pg.innerHTML="";_sg=[];_pg=[];if(type!=="take"&&type!=="tray")return;const q=nz($("ref").value);if(!q)return;const m=custs(type),all=Object.keys(m),ex=m[q];
  if(type==="take"&&ex&&ex.p.length){_pg=ex.p.slice(0,3);pg.innerHTML='<span style="font-size:14px;color:var(--mut);align-self:center">أرقام سابقة:</span>'+_pg.map((p,i)=>`<button type="button" onclick="pickPh(${i})">${esc(p)}</button>`).join("")}
@@ -314,6 +314,14 @@ $("prt").onclick=()=>{
  doPrint();
  reset();
 };
+/* يبقى: الديون، وطلبات اليوم والثلاث أيام اللي قبله (الدين المستلم يبقى 3 أيام من يوم استلامه) */
+function oldCut(list){const d=new Date(Math.min(Date.now(),list.reduce((m,o)=>Math.max(m,(o&&o.ts)||0),0)));d.setHours(0,0,0,0);d.setDate(d.getDate()-3);return d.getTime()}
+const keepO=(o,cut)=>o.paid===false||Math.max(o.ts||0,o.pts||0)>=cut;
+/* أسماء وأرقام الزبائن تنحفظ لوحدها قبل مسح طلباتهم، حتى يبقى الاقتراح */
+function addCust(map,list){const hit={};list.slice().sort((a,b)=>a.ts-b.ts).forEach(x=>{const k=kf(x);if(k!=='take'&&k!=='tray')return;let n=x.nm,p=x.ph;if(n===undefined){const s=splitRef(x.r);n=s[0];p=s[1]}n=String(n||'').trim();if(!n)return;
+  const id=k+'_'+[...new TextEncoder().encode(nz(n))].map(b=>b.toString(16).padStart(2,'0')).join(''),e=map[id]||{k,c:0},ph=String(p||'').trim();
+  map[id]=hit[id]={k,n,c:e.c+1,ts:Math.max(e.ts||0,x.ts),p:(ph?[ph]:[]).concat((e.p||[]).filter(v=>v!==ph)).slice(0,3)}});return hit}
+function pruneLocal(){const l=st.get('orders',[]),cut=oldCut(l),n=l.filter(o=>keepO(o,cut));if(n.length===l.length)return;const m=st.get('cust',{});addCust(m,l.filter(o=>!keepO(o,cut)));st.set('cust',m);st.set('orders',n)}
 function fbDB(){
  const cfg=st.get('link',null);if(!cfg)return Promise.resolve(null);
  return sha('link|'+cfg.code).then(h=>{
@@ -330,16 +338,29 @@ function fbDB(){
      if(p[k]){cache[k]=p[k];seen([+k])}else delete cache[k];st.set('fbc',cache)}}
    catch(e){toastMsg(e===401||e===403?'⚠️ قاعدة البيانات رافضة. تأكد من Rules':'⚠️ ماكو اتصال. الطلب محفوظ وراح يندز',5000)}
    busy=false}
+  let pruned=0;
+  async function prune(){if(Date.now()-pruned<3600000)return;pruned=Date.now();
+   try{const p=st.get('fbo',{}),cut=oldCut(Object.values(view())),dead=Object.keys(cache).filter(k=>cache[k]&&!(k in p)&&!keepO(cache[k],cut));
+    const curl=base.replace(/orders$/,'cust.json'),cr=await fetch(curl,{cache:'no-store'});if(!cr.ok)throw cr.status;
+    const cm=await cr.json()||{},add=addCust(cm,dead.map(k=>cache[k]));
+    if(Object.keys(add).length){const w=await fetch(curl,{method:'PATCH',body:JSON.stringify(add)});if(!w.ok)throw w.status}
+    st.set('cust',cm);
+    for(let i=0;i<dead.length;i+=500){const part=dead.slice(i,i+500),r=await fetch(base+'.json',{method:'PATCH',body:JSON.stringify(Object.fromEntries(part.map(k=>[k,null])))});if(!r.ok)throw r.status;part.forEach(k=>delete cache[k])}
+    st.set('fbc',cache);
+    /* نسخة الجهاز تتحدث حسب قاعدة البيانات، والمحذوف منها ينحذف */
+    const known=new Set(st.get('seen',[])),local=st.get('orders',[]).map(o=>cache[o.ts]||(known.has(o.ts)?null:o)).filter(Boolean),c=oldCut(Object.values(cache).concat(local));
+    st.set('orders',local.filter(o=>keepO(o,c)));emit()}
+   catch(e){pruned=0}}
   const put=(path,data)=>{const a=path.split('/').filter(Boolean);
    if(!a.length){cache=data||{};return}
    let o=cache;while(a.length>1){const k=a.shift();o=o[k]||(o[k]={})}
    if(data===null)delete o[a[0]];else o[a[0]]=data};
   const on=patch=>e=>{const m=JSON.parse(e.data);
    if(patch)for(const k in m.data)put(m.path+'/'+k,m.data[k]);else put(m.path,m.data);
-   st.set('fbc',cache);seen(Object.keys(cache).map(Number));emit();flush()};
+   st.set('fbc',cache);seen(Object.keys(cache).map(Number));emit();flush();setTimeout(prune,3000)};
   const es=new EventSource(base+'.json');
   es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
-  setInterval(()=>{flush();if(window.printQueue)printQueue(Object.values(view()))},8000);
+  setInterval(()=>{flush();if(es.readyState===1)prune();if(window.printQueue)printQueue(Object.values(view()))},8000);
   return{collection:()=>({doc:id=>{const w=v=>{const p=st.get('fbo',{});p[id]=v;st.set('fbo',p);flush();emit();return Promise.resolve()};return{set:w,delete:()=>w(null)}},onSnapshot:f=>{cb=f;emit();flush()}})}})}
 let DB=null,ORD=[];
 const getO=()=>DB?ORD:st.get("orders",[]);
@@ -458,6 +479,7 @@ if(w&&w.document){w.document.write('<!doctype html><html dir="rtl"><meta charset
 else toastMsg('الطباعة ما انفتحت. اضغط ⋮ ثم مشاركة ثم طباعة',20000)},1500)})}
 function rep(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;$("rc").innerHTML=x.h;doPrint()}
 function del(ts){ask("حذف الطلب","حذف هذا الطلب من السجل؟",()=>{st.set("orders",st.get("orders",[]).filter(o=>o.ts!==ts));if(DB){ORD=ORD.filter(o=>o.ts!==ts);DB.collection("orders").doc(String(ts)).delete().catch(()=>{})}hist()})}
+if(!st.get('link',null)){pruneLocal();setInterval(pruneLocal,3600000)}
 (window.claude?claude.use("db"):fbDB()).then(d=>{if(!d)return;DB=d;let first=true;d.collection("orders").onSnapshot(s=>{ORD=s.docs.map(x=>x.data());if(first){first=false;const have=new Set(ORD.map(o=>o.ts));st.get("orders",[]).forEach(o=>{if(!have.has(o.ts)&&!st.get("seen",[]).includes(o.ts)){d.collection("orders").doc(String(o.ts)).set(o).catch(()=>{});ORD.push(o)}})}const m=Math.max(0,...ORD.map(o=>o.id||0));if(m+1>seq){seq=m+1;st.set("seq",seq)}ring(ORD);if($("kscr").classList.contains("on"))kit();lastO();if($("md").classList.contains("on")){if($("mt").textContent==="سجل الطلبات")hist();else if($("mt").textContent==="الحسابات غير المستلمة")acc();else if($("mt").textContent==="الديون")debts()}},()=>{})}).catch(()=>{});
 const hw=()=>{$("warn").style.display="none"};$("tbl").onchange=hw;$("ref").oninput=()=>{hw();sugg()};
 $("acc").onclick=()=>{af="take";acc()};$("kbtn").onclick=kOpen;$("kx").onclick=()=>gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}$("kscr").classList.remove("on");location.hash=""},H0);if(location.hash==="#kitchen")kOpen();$("debt").onclick=()=>{af="take";debts()};
@@ -522,7 +544,7 @@ const openLink=()=>{
  $('mt').textContent='ربط الأجهزة';
  $('mo').innerHTML='<input id="lc" placeholder="رمز الربط (8 خانات على الأقل)" style="margin-bottom:8px"><button class="opt" id="lm">هذا جهاز الطابعة</button><button class="opt" id="ls">جهاز ثاني</button><button class="opt" id="lx">إلغاء الربط</button><button class="opt" id="bt">ربط الطابعة مباشرة (بلوتوث)</button><button class="opt" id="lt">اختبار الطابعة</button><input id="vid" placeholder="معرف الجهاز" style="margin:8px 0"><button class="opt" onclick="const v=$(\'vid\').value.trim().toLowerCase();if(v===\'mkgm\'){const on=!st.get(\'vip\');st.set(\'vip\',on);toastMsg(on?\'تم تفعيل المعرف على هذا الجهاز\':\'تم إلغاء المعرف\',3000)}else toastMsg(\'المعرف غير صحيح\',3000)">حفظ المعرف</button><pre id="lg" style="direction:ltr;text-align:left;white-space:pre-wrap;font-size:14px;margin-top:8px"></pre>';
  $('lc').value=cfg?cfg.code:'';
- const save=v=>{if(!v||!cfg||v.code!==cfg.code)['fbc','fbo','seen'].forEach(k=>localStorage.removeItem(k));st.set('link',v);location.reload()};
+ const save=v=>{if(!v||!cfg||v.code!==cfg.code)['fbc','fbo','seen','cust'].forEach(k=>localStorage.removeItem(k));st.set('link',v);location.reload()};
  const set=main=>{const code=$('lc').value.trim();if(code.length<8)return toastMsg('الرمز لازم 8 خانات أو أكثر',3000);save({code,main})};
  $('bt').onclick=async()=>{const L=$('lg');L.textContent='';const log=t=>{L.textContent+=t+'\n'};
  if(!navigator.serial){log('Web Serial not supported: update Chrome');return}
@@ -579,10 +601,10 @@ function rebuild(S){
  const log=Object.values(S.l).filter(x=>!x.del).map(x=>{const{n,...v}=x.v;return{...v,e:names.indexOf(n)}}).filter(r=>r.e>=0).sort((a,b)=>a.id-b.id);
  return{e,log};
 }
-let syncing=false,again=false,warned=0;
+let syncing=false,again=false,warned=0,lastSync=0;
 async function sync(){
  const cfg=st.get("link",null);if(!cfg)return;
- if(syncing){again=true;return}syncing=true;
+ if(syncing){again=true;return}syncing=true;lastSync=Date.now();
  try{
   const h=await sha("link|"+cfg.code),url="https://karkhi-default-rtdb.firebaseio.com/k/"+h.slice(0,40)+"/yom.json";
   const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw res.status;
@@ -768,7 +790,8 @@ function act(a,el){
  edit=null;save();
 }
 const box=document.createElement("div");box.id="yom";document.body.appendChild(box);
-setTimeout(sync,1500);setInterval(()=>{if(!document.hidden)sync()},10000);
+setTimeout(sync,1500);/* كل 10 ثواني بس اذا اليوميات مفتوحة أو أكو تعديل ما مرسل، وغير هذا كل 10 دقايق حتى ما ينصرف التنزيل */
+setInterval(()=>{if(!document.hidden&&(box.style.display==="block"||Object.keys((st.get("yomS",null)||{}).q||{}).length||Date.now()-lastSync>=600000))sync()},10000);
 let timer=0,longed=false,px=0,py=0;
 const stop=()=>clearTimeout(timer);
 box.addEventListener("pointerdown",ev=>{longed=false;stop();const b=ev.target.closest(".emp");if(!b)return;px=ev.clientX;py=ev.clientY;timer=setTimeout(()=>{longed=true;load();edit=+b.dataset.x;draw()},550)});
