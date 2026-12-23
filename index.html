@@ -814,6 +814,7 @@ mb.onclick=()=>gate(()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.inne
 .abq{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .abq button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:#dc2626;color:#fff;min-width:92px}
 .abq button.y{background:#15803d}
+.abq button.yn{background:#fff;color:#111;border:2px solid #cbd5e1}.abq button.yn.y{background:#15803d;color:#fff;border-color:#15803d}
 </style>
 <div class="ab" id="who"><div class="in"><h2 style="text-align:center">مطعم الكرخي</h2><div class="who"><button id="wAbu"><span>🍽️</span>أبو الصواني</button><button id="wCash"><span>🧾</span>الكاشير</button></div></div></div>
 <div class="ab" id="abu"><div class="in" id="abIn"></div></div>
@@ -822,7 +823,11 @@ mb.onclick=()=>gate(()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.inne
 const HASH='21549b865af2c3f14e2d504806f3631a6ac1a3e24e33120dab6223ad6698cd1d';
 const ls={get(){try{return localStorage.getItem('who')}catch(e){return null}},set(v){try{localStorage.setItem('who',v)}catch(e){}}};
 const who=$('who'),box=$('abu'),el=$('abIn');
-let admin=false,last='';
+let admin=false,last='',adding=false,day='';
+const dk=t=>new Date(t).toLocaleDateString('en-CA');
+const doneAt=x=>Math.max(x.abTts||0,x.abPts||0)||x.ts;
+const sum=l=>l.reduce((a,x)=>a+(x.t||0),0);
+const money=n=>n?fmt(n):'0';
 const list=()=>getO().filter(x=>kf(x)==='tray').sort((a,b)=>b.ts-a.ts);
 const get=(k)=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const workers=()=>{const c=st.get('abw',null);return c?c.w||{}:{d:{n:'أبو الصواني',h:HASH}}};
@@ -837,7 +842,7 @@ async function change(fn){
 }
 const head=(t,out)=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">🍽️ ${t}</h3>${out?`<button class="link" data-a="out">${out}</button>`:''}</div>`;
 const linkBox=()=>st.get('link',null)||window.claude?'':`<div class="abo">حتى توصلك الطلبات من الكاشير، اكتب نفس رمز الربط:<input id="abLc" placeholder="رمز الربط" style="margin:8px 0"><button class="opt" data-a="link">ربط</button></div>`;
-const q=(x,f,label)=>`<div class="abq"><span>${label}</span><button class="${x[f]?'y':''}" data-a="${f}" data-ts="${x.ts}">${x[f]?'✅ نعم':'❌ لا'}</button></div>`;
+const q=(x,f,label)=>`<div class="abq"><span>${label}</span><button class="yn${x[f]?' y':''}" aria-pressed="${!!x[f]}" data-a="${f}" data-ts="${x.ts}">نعم</button></div>`;
 const fin=x=>x.abT&&x.abP;
 const st2=(v,l)=>`<div class="abq"><span>${l}</span><b style="color:${v?'#15803d':'#dc2626'}">${v?'✅ نعم':'❌ لا'}</b></div>`;
 const info=x=>`<div class="abo"><b>${esc(x.r||x.nm||'')}</b><div>السعر: ${x.t?fmt(x.t):'غير محدد'} · ${new Date(x.ts).toLocaleDateString('en-GB')}</div>${st2(x.abT,'استلم الصينية؟')}${st2(x.abP,'استلم حسابها؟')}</div>`;
@@ -847,24 +852,23 @@ function card(x){
  return `<div class="abo"><b>${esc(x.r||x.nm||'')}</b><div style="color:var(--mut);font-size:13px">${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div>${items}${x.note?`<div>📝 ${esc(x.note)}</div>`:''}${x.fare?`<div>🛵 الكروه: ${fmt(x.fare)}</div>`:''}<div style="font-weight:700">السعر: ${x.t?fmt(x.t):'غير محدد'}</div>${q(x,'abT','هل استلمت الصينية؟')}${q(x,'abP','هل استلمت حسابها؟')}</div>`;
 }
 function adminView(){
- const all=list(),w=workers(),done=all.filter(fin),open=all.filter(x=>!fin(x));
- const group=(name,l,id)=>`<div class="abo"><div class="abq" style="margin:0"><b style="font-size:18px">${esc(name)}</b>${id?`<button data-a="del" data-id="${id}">حذف</button>`:''}</div><div>المجموع الكلي: <b>${fmt(l.reduce((a,x)=>a+(x.t||0),0))||0}</b></div><details><summary>الصواني المكتملة (${l.length})</summary>${l.map(info).join('')}</details></div>`;
- const other=done.filter(x=>!w[x.abBy]);
- return head('عامل الصواني','إغلاق')+Object.entries(w).map(([id,v])=>group(v.n,done.filter(x=>x.abBy===id),id)).join('')+
- (other.length?group('عمال محذوفين أو طلبات سابقة',other):'')+
- `<div class="abo"><b>➕ إضافة عامل</b><input id="abName" placeholder="اسم العامل" style="margin:8px 0"><input id="abCode" placeholder="المعرف الخاص به" autocapitalize="none" autocomplete="off" style="margin-bottom:8px"><button class="opt" data-a="add">إضافة</button></div><h4>المعلّقة (${open.length})</h4>`+open.map(info).join('');
+ const all=list(),w=workers(),today=dk(Date.now()),d=day||today,done=all.filter(x=>fin(x)&&dk(doneAt(x))===d),open=all.filter(x=>!fin(x)),owed=l=>sum(l.filter(x=>!x.abP));
+ const group=(name,l,id)=>{const o=owed(open.filter(x=>x.abBy===id));return `<div class="abo"><div class="abq" style="margin:0"><b style="font-size:18px">${esc(name)}</b><button data-a="del" data-id="${id}">حذف</button></div><div>${d===today?'مجموع اليوم':'مجموع هذا اليوم'}: <b>${money(sum(l))}</b></div>${o?`<div style="color:#dc2626">حساب باقي عليه: <b>${money(o)}</b></div>`:''}<details><summary>الصواني المكتملة (${l.length})</summary>${l.map(info).join('')}</details></div>`};
+ const top=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h3 style="margin:0;flex:1">🍽️ عامل الصواني</h3><button data-a="plus" aria-label="إضافة عامل" style="font-size:26px;line-height:1;width:44px;height:44px;border:0;border-radius:12px;background:var(--ac);color:var(--ac2)">${adding?'×':'+'}</button><button class="link" data-a="out">إغلاق</button></div>`;
+ const form=adding?`<div class="abo"><b>إضافة عامل</b><input id="abName" placeholder="اسم العامل" style="margin:8px 0"><input id="abCode" placeholder="المعرف الخاص به" autocapitalize="none" autocomplete="off" style="margin-bottom:8px"><button class="opt" data-a="add">إضافة</button></div>`:'';
+ return top+form+`<input id="abDay" type="date" value="${d}" max="${today}" style="margin-bottom:10px">`+Object.entries(w).map(([id,v])=>group(v.n,done.filter(x=>x.abBy===id),id)).join('')+`<h4>المعلّقة (${open.length})${owed(open)?` · الحساب الباقي: ${money(owed(open))}`:''}</h4>`+open.map(info).join('');
 }
 function draw(){
  if(admin){el.innerHTML=adminView();return}
  const open=list().filter(x=>!fin(x));
  el.innerHTML=head(esc((workers()[me()]||{}).n||'عامل الصواني'),'')+linkBox()+(open.length?open.map(card).join(''):'<p style="text-align:center;color:var(--mut)">لا توجد صواني معلّقة</p>');
 }
-const sig=()=>JSON.stringify([workers(),list().map(x=>[x.ts,x.abT,x.abP,x.abBy,x.t,x.r])]);
+const sig=()=>JSON.stringify([dk(Date.now()),workers(),list().map(x=>[x.ts,x.abT,x.abP,x.abBy,x.t,x.r])]);
 const render=()=>{last=sig();draw()};
-const open=async a=>{admin=a;box.style.display='block';render();await pull();if(box.style.display!=='block'||$('abPin'))return;if(!admin&&!workers()[me()])return login();if(sig()!==last)render()};
+const open=async a=>{admin=a;adding=false;day='';box.style.display='block';render();await pull();if(box.style.display!=='block'||$('abPin'))return;if(!admin&&!workers()[me()])return login();if(sig()!==last)render()};
 const choose=()=>{box.style.display='none';who.style.display='block';setTimeout(()=>document.activeElement&&document.activeElement.blur(),100)};
 window.abAdmin=()=>open(true);
-const busy=()=>$('abPin')||($('abLc')&&$('abLc').value)||($('abName')&&($('abName').value||$('abCode').value||el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'));
+const busy=()=>$('abPin')||document.activeElement&&document.activeElement.id==='abDay'||($('abLc')&&$('abLc').value)||($('abName')&&($('abName').value||$('abCode').value||el.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'));
 setInterval(()=>{if(box.style.display==='block'&&!busy()&&sig()!==last){if(!admin&&!workers()[me()])return login();render()}},1500);
 setInterval(()=>{if(box.style.display==='block'&&!document.hidden)pull()},10000);
 function login(){
@@ -878,16 +882,18 @@ async function enter(){
  if(f){put('abid',f[0]);ls.set('abu');open(false)}
  else{$('abMsg').textContent='المعرف غير صحيح';$('abPin').value=''}
 }
+box.onchange=e=>{if(e.target.id==='abDay'){day=e.target.value===dk(Date.now())?'':e.target.value;e.target.blur();render()}};
 box.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='in')return enter();
  if(a==='out'){if(admin){box.style.display='none';return}return choose()}
  if(a==='link'){const code=$('abLc').value.trim();if(code.length<8)return toastMsg('الرمز لازم 8 خانات أو أكثر',3000);st.set('link',{code,main:false});location.reload();return}
+ if(a==='plus'){adding=!adding;render();if(adding)$('abName').focus();return}
  if(a==='add'){
   const n=$('abName').value.trim(),c=$('abCode').value.trim().toLowerCase();
   if(!n||c.length<4)return toastMsg('اكتب الاسم ومعرف من 4 خانات أو أكثر',3000);
   const h=await sha('kh|'+c);
-  if(await change(w=>{if(Object.values(w).some(v=>v.h===h)){toastMsg('هذا المعرف مستعمل',3000);return false}w['w'+Date.now()]={n,h}}))render();
+  if(await change(w=>{if(Object.values(w).some(v=>v.h===h)){toastMsg('هذا المعرف مستعمل',3000);return false}w['w'+Date.now()]={n,h}})){adding=false;render()}
   return;
  }
  if(a==='del'){
@@ -895,7 +901,9 @@ box.onclick=async e=>{
   if(await change(w=>{delete w[b.dataset.id]}))render();return;
  }
  const x=getO().find(o=>o.ts===+b.dataset.ts);if(!x||!workers()[me()])return;
- updO(x.ts,{[a]:!x[a],[a+'ts']:x[a]?null:Date.now(),abBy:me()});render();
+ updO(x.ts,{[a]:!x[a],[a+'ts']:x[a]?null:Date.now(),abBy:me()});
+ const y=getO().find(o=>o.ts===x.ts);
+ if(y&&fin(y)){b.classList.add('y');b.disabled=true;setTimeout(render,700)}else render();
 };
 $('wAbu').onclick=()=>{who.style.display='none';login()};
 $('wCash').onclick=()=>{who.style.display='none';const b=document.body;if(!b.classList.contains('asking'))return ls.set('cash');$('pin').focus();new MutationObserver((m,o)=>{if(!b.classList.contains('asking')){ls.set('cash');o.disconnect()}}).observe(b,{attributes:true,attributeFilter:['class']})};
