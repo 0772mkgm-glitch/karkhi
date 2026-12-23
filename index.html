@@ -225,7 +225,7 @@ const LORD=["تمن ومرق","دجاجه ام ال15","دجاجه ام 20","ن�
 const rankL=m=>{const i=LORD.indexOf(m.n);return i<0?LORD.length:i};
 function setCat(k){cat=k;menu()}
 let ms=[];
-function tgS(i,j){if(j===0){sel.push([0]);ms=[];step(i);return}const cur=MENU[i].st[sel.length],mx=cur===S?Infinity:2,p=ms.indexOf(j);if(p>=0)ms.splice(p,1);else{if(ms.length>=mx)ms.shift();ms.push(j)}step(i)}
+function tgS(i,j){if(j===0){sel.push([0]);ms=[];step(i);return}const cur=MENU[i].st[sel.length],mx=cur===S?Infinity:2,p=ms.indexOf(j);if(p>=0)ms=ms.filter(v=>v!==j);else{if(ms.length>=mx)ms.shift();ms.push(j)}step(i)}
 function tap(i){
  const m=MENU[i];
  if(m.sp){$("mt").textContent="طلب خاص";$("mo").innerHTML='<input id="spt" placeholder="اكتب الطلب هنا" style="margin-bottom:8px">'+(type==="take"||type==="tray"?'<input id="spp" inputmode="numeric" placeholder="💵 السعر (اختياري)" style="margin-bottom:8px">':'')+'<button class="opt" style="background:var(--ac);color:var(--ac2)" onclick="addSp()">إضافة</button>';$("md").classList.add("on");setTimeout(()=>$("spt").focus(),50);return}
@@ -237,16 +237,16 @@ function tap(i){
 function step(i){
  const m=MENU[i],k=sel.length;
  if(m.dl&&k)m.st[1]=sel[0]===0?{t:"السوب",o:["احمر","اصفر"]}:S;
- if(k>=m.st.length){add(i,sel.map((j,x)=>(m.st[x]===R?"التمن: ":m.st[x]===S?"المرق: ":"")+(Array.isArray(j)?j.map(y=>m.st[x].o[y]).join(" + "):m.st[x].o[j])).join(" - "));return}
+ if(k>=m.st.length){add(i,sel.map((j,x)=>(m.st[x]===R?"التمن: ":m.st[x]===S?"المرق: ":"")+(Array.isArray(j)?[...new Set(j)].map(y=>{const n=j.filter(v=>v===y).length;return m.st[x].o[y]+(n>1?" ×"+n:"")}).join(" + "):m.st[x].o[j])).join(" - "));return}
  $("mt").textContent=m.n+" — "+m.st[k].t+(m.st[k]===S?" (اختار شكد ما تريد)":m.st[k]===R?" (واحد أو اثنين)":"");
- $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>j&&off[(m.st[k]===S?"S:":"R:")+o]?"":`<button class="opt" style="${ms.includes(j)?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" onclick="tgS(${i},${j})">${ms.includes(j)?"✓ ":""}${o}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
+ $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>j&&off[(m.st[k]===S?"S:":"R:")+o]?"":`<button class="opt" style="${ms.includes(j)?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" ${m.st[k]===S&&j?`data-s="${j}" data-si="${i}"`:""} onclick="tgS(${i},${j})">${ms.includes(j)?"✓ ":""}${o}${ms.filter(v=>v===j).length>1?" ×"+ms.filter(v=>v===j).length:""}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
  $("md").classList.add("on");
 }
 {let t;const stop=()=>clearTimeout(t);
-document.addEventListener('pointerdown',e=>{held=false;const b=e.target.closest('[data-i]');if(!b)return;const m=MENU[b.dataset.i];if(m.sp||m.grp)return;t=setTimeout(()=>{held=true;orderPrice(m)},550)});
+document.addEventListener('pointerdown',e=>{held=false;const q=e.target.closest('[data-s]');if(q){stop();t=setTimeout(()=>{held=true;ms.push(+q.dataset.s);step(+q.dataset.si)},550);return}const b=e.target.closest('[data-i]');if(!b)return;const m=MENU[b.dataset.i];if(m.sp||m.grp)return;t=setTimeout(()=>{held=true;orderPrice(m)},550)});
 ['pointerup','pointercancel','pointermove'].forEach(n=>document.addEventListener(n,e=>{if(n!=='pointermove'||Math.abs(e.movementY)>4)stop()}));
 document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-i]'))e.preventDefault()})}
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-i],[data-s]'))e.preventDefault()})}
 function orderPrice(m){const c0=m.pp?Object.entries(m.pp).map(([k,v])=>k+" "+fmt(v)).join(" / "):fmt(price(m));
  $("mt").textContent=m.n+" — "+c0;$("mo").innerHTML='<input id="ov" inputmode="numeric" placeholder="السعر لهذا الطلب" style="margin-bottom:8px"><button class="opt" id="ook">إضافة للطلب</button>';$("md").classList.add("on");
  $("ook").onclick=()=>{const v=$("ov").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");$("md").classList.remove("on");if(v!==""){once={n:m.n,v:+v};tap(MENU.indexOf(m))}}}
@@ -792,7 +792,7 @@ mb.onclick=()=>gate(()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.inne
 #yom button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:var(--ac);color:var(--ac2)}
 #yom input,#yom select{width:100%;box-sizing:border-box;margin:0 0 6px;font-size:16px}#yom #yDay{margin:8px 0}
 #yom .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;align-items:start}
-#yom .cards .emp{width:100%}#yom .lgb{width:100%;margin-top:6px}
+[data-s]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#yom .cards .emp{width:100%}#yom .lgb{width:100%;margin-top:6px}
 #yom .line{display:flex;gap:6px;align-items:stretch}
 #yom .emp{flex:1;text-align:start;background:var(--card);color:var(--tx);font-size:19px;min-height:56px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #yom .gv{width:135px;background:var(--bd);color:var(--tx)}#yom .gv.y{background:#15803d;color:#fff}#yom .gv.n{background:#b91c1c;color:#fff}
