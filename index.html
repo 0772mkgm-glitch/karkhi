@@ -871,7 +871,7 @@ function adminView(){
 function draw(){
  if(admin){el.innerHTML=adminView();return}
  const open=list().filter(x=>!fin(x));
- el.innerHTML=head(esc((workers()[me()]||{}).n||R().name),'')+linkBox()+(open.length?open.map(card).join(''):`<p style="text-align:center;color:var(--mut)">${R().none}</p>`);
+ el.innerHTML=head(esc((workers()[me()]||{}).n||R().name),'')+'<button class="opt" data-a="reload" style="background:var(--ac);color:var(--ac2)">🔄 تحديث الصفحة</button>'+linkBox()+(open.length?open.map(card).join(''):`<p style="text-align:center;color:var(--mut)">${R().none}</p>`);
 }
 const sig=()=>JSON.stringify([role,dk(Date.now()),workers(),list().map(x=>[x.ts,x.abT,x.abP,x.abBy,x.t,x.r])]);
 const render=()=>{last=sig();draw()};
@@ -924,6 +924,7 @@ box.onchange=e=>{if(e.target.id==='abDay'){day=e.target.value===dk(Date.now())?'
 box.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='in')return enter();
+ if(a==='reload'){if(!navigator.onLine)return toastMsg('ماكو نت، حاول بعدين',3000);location.reload();return}
  if(a==='copy')return copy(b.dataset.n);
  if(a==='out'){if(admin){box.style.display='none';return}return choose()}
  if(a==='link'){const code=$('abLc').value.trim();if(code.length<8)return toastMsg('الرمز لازم 8 خانات أو أكثر',3000);st.set('link',{code,main:false});location.reload();return}
