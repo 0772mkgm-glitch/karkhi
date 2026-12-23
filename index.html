@@ -822,26 +822,27 @@ mb.onclick=()=>gate(()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.inne
 const HASH='21549b865af2c3f14e2d504806f3631a6ac1a3e24e33120dab6223ad6698cd1d';
 const ls={get(){try{return localStorage.getItem('who')}catch(e){return null}},set(v){try{localStorage.setItem('who',v)}catch(e){}}};
 const who=$('who'),box=$('abu'),el=$('abIn');
-let admin=false,done=false,last='';
+let admin=false,last='';
 const list=()=>getO().filter(x=>kf(x)==='tray').sort((a,b)=>b.ts-a.ts);
 const head=(t,out)=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">🍽️ ${t}</h3>${out?`<button class="link" data-a="out">${out}</button>`:''}</div>`;
 const q=(x,f,label)=>`<div class="abq"><span>${label}</span><button class="${x[f]?'y':''}" data-a="${f}" data-ts="${x.ts}">${x[f]?'✅ نعم':'❌ لا'}</button></div>`;
 function card(x){
+ const title=`<b>${esc(x.r||x.nm||'')}</b>`;
+ if(admin){const st2=(v,l)=>`<div class="abq"><span>${l}</span><b style="color:${v?'#15803d':'#dc2626'}">${v?'✅ نعم':'❌ لا'}</b></div>`;
+  return `<div class="abo">${title}${st2(x.abT,'استلم الصينية؟')}${st2(x.abP,'استلم حسابها؟')}</div>`}
  const d=new Date(x.ts);
  const items=(x.items||[]).map(i=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${i.q}× ${esc(i.name)}</span><span>${i.pr?fmt(i.pr*i.q):''}</span></div>`).join('');
- return `<div class="abo"><b>طلب #${x.id} — ${esc(x.r||x.nm||'')}</b><div style="color:var(--mut);font-size:13px">${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div>${items}${x.note?`<div>📝 ${esc(x.note)}</div>`:''}${x.fare?`<div>🛵 الكروه: ${fmt(x.fare)}</div>`:''}<div style="font-weight:700">السعر: ${x.t?fmt(x.t):'غير محدد'}</div>${q(x,'abT','هل استلمت الصينية؟')}${q(x,'abP','هل استلمت حسابها؟')}${admin?`<div style="color:var(--mut);font-size:13px;margin-top:6px">حساب الكاشير: ${x.paid?'✅ مستلم':'❌ غير مستلم'}</div>`:''}</div>`;
+ return `<div class="abo">${title}<div style="color:var(--mut);font-size:13px">${d.toLocaleDateString('en-GB')} ${d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</div>${items}${x.note?`<div>📝 ${esc(x.note)}</div>`:''}${x.fare?`<div>🛵 الكروه: ${fmt(x.fare)}</div>`:''}<div style="font-weight:700">السعر: ${x.t?fmt(x.t):'غير محدد'}</div>${q(x,'abT','هل استلمت الصينية؟')}${q(x,'abP','هل استلمت حسابها؟')}</div>`;
 }
 function draw(){
- const all=list(),open=all.filter(x=>!(x.abT&&x.abP)),fin=all.filter(x=>x.abT&&x.abP),show=done?fin:open;
- const trays=all.filter(x=>!x.abT).length,money=all.filter(x=>!x.abP).reduce((a,x)=>a+(x.t||0),0);
+ const open=list().filter(x=>!(x.abT&&x.abP));
  const linked=st.get('link',null)||window.claude;
  el.innerHTML=head('أبو الصواني',admin?'إغلاق':'')+
  (linked?'':`<div class="abo">حتى توصلك الطلبات من الكاشير، اكتب نفس رمز الربط:<input id="abLc" placeholder="رمز الربط" style="margin:8px 0"><button class="opt" data-a="link">ربط</button></div>`)+
- `<div style="margin-bottom:10px">صواني لم تُستلم: <b>${trays}</b> · حساب غير مستلم: <b style="color:#dc2626">${fmt(money)||0}</b></div><div class="tabs"><button class="${done?'':'on'}" data-a="open">المعلّقة (${open.length})</button><button class="${done?'on':''}" data-a="fin">المكتملة (${fin.length})</button></div>`+
- (show.length?show.map(card).join(''):'<p style="text-align:center;color:var(--mut)">لا توجد طلبات صواني هنا</p>');
+  (open.length?open.map(card).join(''):'<p style="text-align:center;color:var(--mut)">لا توجد صواني معلّقة</p>');
 }
 const sig=()=>JSON.stringify(list().map(x=>[x.ts,x.abT,x.abP,x.paid,x.t,x.r]));
-const open=a=>{admin=a;done=false;box.style.display='block';last=sig();draw()};
+const open=a=>{admin=a;box.style.display='block';last=sig();draw()};
 const choose=()=>{box.style.display='none';who.style.display='block';setTimeout(()=>document.activeElement&&document.activeElement.blur(),100)};
 window.abAdmin=()=>open(true);
 setInterval(()=>{if(box.style.display==='block'&&$('abPin')===null&&$('abLc')===null&&sig()!==last){last=sig();draw()}},1500);
@@ -859,7 +860,6 @@ box.onclick=e=>{
  if(a==='in')return enter();
  if(a==='out'){if(admin){box.style.display='none';return}return choose()}
  if(a==='link'){const code=$('abLc').value.trim();if(code.length<8)return toastMsg('الرمز لازم 8 خانات أو أكثر',3000);st.set('link',{code,main:false});location.reload();return}
- if(a==='open'||a==='fin'){done=a==='fin';return draw()}
  const x=getO().find(o=>o.ts===+b.dataset.ts);if(!x)return;
  updO(x.ts,{[a]:!x[a],[a+'ts']:x[a]?null:Date.now()});last=sig();draw();
 };
