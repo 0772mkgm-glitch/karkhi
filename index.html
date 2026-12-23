@@ -897,6 +897,7 @@ const sndBtn=document.createElement('button');sndBtn.className='opt';sndBtn.text
 function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().then(ringNew)}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
 document.addEventListener('pointerdown',()=>{if(['abu','bike'].includes(ls.get())||box.style.display==='block')unlock()});
 function tone(){
+ if(window.KApp&&KApp.watch)return;
  if(window.KApp){KApp.ring('وصل طلب جديد');return}
  const out=ac.createDynamicsCompressor();out.connect(ac.destination);
  for(let r=0;r<4;r++)[880,1175,1568].forEach((f,i)=>{const t=ac.currentTime+r*.8+i*.18,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.01,t+.17);o.connect(g);g.connect(out);o.start(t);o.stop(t+.18)});
@@ -912,6 +913,13 @@ function ringNew(){
  tone();try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500])}catch(e){}
 }
 setInterval(ringNew,1500);
+let watched=null;
+async function watchNative(){
+ if(!window.KApp||!KApp.watch)return;
+ const w=ls.get(),k=w==='abu'?'tray':w==='bike'?'take':'',u=k?await url():null,v=u?u.replace('trayw.json','orders.json'):'';
+ if(v+k!==watched){watched=v+k;KApp.watch(v,v?k:'')}
+}
+setInterval(watchNative,3000);
 box.onchange=e=>{if(e.target.id==='abDay'){day=e.target.value===dk(Date.now())?'':e.target.value;e.target.blur();render()}};
 box.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
