@@ -814,7 +814,7 @@ mb.onclick=()=>gate(()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.inne
 .abq{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
 .abq button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 14px;background:#dc2626;color:#fff;min-width:92px}
 .abq button.y{background:#15803d}
-.abq button.yn{background:#fff;color:#111;border:2px solid #cbd5e1}.abq button.yn.y{background:#15803d;color:#fff;border-color:#15803d}
+.abo button.ask{display:block;width:100%;margin-top:8px;padding:12px;font:inherit;font-weight:700;background:transparent;color:inherit;border:2px solid #dc2626;border-radius:10px}
 </style>
 <div class="ab" id="who"><div class="in"><h2 style="text-align:center">مطعم الكرخي</h2><div class="who"><button id="wAbu"><span>🍽️</span>أبو الصواني</button><button id="wCash"><span>🧾</span>الكاشير</button></div></div></div>
 <div class="ab" id="abu"><div class="in" id="abIn"></div></div>
@@ -842,7 +842,7 @@ async function change(fn){
 }
 const head=(t,out)=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">🍽️ ${t}</h3>${out?`<button class="link" data-a="out">${out}</button>`:''}</div>`;
 const linkBox=()=>st.get('link',null)||window.claude?'':`<div class="abo">حتى توصلك الطلبات من الكاشير، اكتب نفس رمز الربط:<input id="abLc" placeholder="رمز الربط" style="margin:8px 0"><button class="opt" data-a="link">ربط</button></div>`;
-const q=(x,f,label)=>`<div class="abq"><span>${label}</span><button class="yn${x[f]?' y':''}" aria-pressed="${!!x[f]}" data-a="${f}" data-ts="${x.ts}">نعم</button></div>`;
+const q=(x,f,label)=>x[f]?'':`<button class="ask" data-a="${f}" data-ts="${x.ts}">${label}</button>`;
 const fin=x=>x.abT&&x.abP;
 const st2=(v,l)=>`<div class="abq"><span>${l}</span><b style="color:${v?'#15803d':'#dc2626'}">${v?'✅ نعم':'❌ لا'}</b></div>`;
 const info=x=>`<div class="abo"><b>${esc(x.r||x.nm||'')}</b><div>السعر: ${x.t?fmt(x.t):'غير محدد'} · ${new Date(x.ts).toLocaleDateString('en-GB')}</div>${st2(x.abT,'استلم الصينية؟')}${st2(x.abP,'استلم حسابها؟')}</div>`;
@@ -882,6 +882,25 @@ async function enter(){
  if(f){put('abid',f[0]);ls.set('abu');open(false)}
  else{$('abMsg').textContent='المعرف غير صحيح';$('abPin').value=''}
 }
+let ac=null;
+const sndBtn=document.createElement('button');sndBtn.className='opt';sndBtn.textContent='🔔 اضغط لتشغيل صوت الصواني';sndBtn.style.cssText='display:none;position:fixed;left:16px;right:16px;width:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#dc2626;color:#fff';box.appendChild(sndBtn);
+function unlock(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().then(ringNew)}catch(e){}try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}
+document.addEventListener('pointerdown',()=>{if(ls.get()==='abu'||box.style.display==='block')unlock()});
+function tone(){
+ const out=ac.createDynamicsCompressor();out.connect(ac.destination);
+ for(let r=0;r<4;r++)[880,1175,1568].forEach((f,i)=>{const t=ac.currentTime+r*.8+i*.18,o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(1,t);g.gain.exponentialRampToValueAtTime(.01,t+.17);o.connect(g);g.connect(out);o.start(t);o.stop(t+.18)});
+}
+function ringNew(){
+ const on=box.style.display==='block'&&!admin&&!!workers()[me()],ready=!!ac&&ac.state==='running';
+ sndBtn.style.display=on&&!ready?'block':'none';
+ if(!on||!ready)return;
+ let seen=[];try{seen=JSON.parse(get('abrung'))||[]}catch(e){}
+ const nw=list().filter(x=>!fin(x)&&!seen.includes(x.ts)&&Math.abs(Date.now()-x.ts)<3600000);
+ if(!nw.length)return;
+ put('abrung',JSON.stringify(seen.concat(nw.map(x=>x.ts)).slice(-200)));
+ tone();try{navigator.vibrate&&navigator.vibrate([500,200,500,200,500])}catch(e){}
+}
+setInterval(ringNew,1500);
 box.onchange=e=>{if(e.target.id==='abDay'){day=e.target.value===dk(Date.now())?'':e.target.value;e.target.blur();render()}};
 box.onclick=async e=>{
  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -901,9 +920,7 @@ box.onclick=async e=>{
   if(await change(w=>{delete w[b.dataset.id]}))render();return;
  }
  const x=getO().find(o=>o.ts===+b.dataset.ts);if(!x||!workers()[me()])return;
- updO(x.ts,{[a]:!x[a],[a+'ts']:x[a]?null:Date.now(),abBy:me()});
- const y=getO().find(o=>o.ts===x.ts);
- if(y&&fin(y)){b.classList.add('y');b.disabled=true;setTimeout(render,700)}else render();
+ updO(x.ts,{[a]:!x[a],[a+'ts']:x[a]?null:Date.now(),abBy:me()});render();
 };
 $('wAbu').onclick=()=>{who.style.display='none';login()};
 $('wCash').onclick=()=>{who.style.display='none';const b=document.body;if(!b.classList.contains('asking'))return ls.set('cash');$('pin').focus();new MutationObserver((m,o)=>{if(!b.classList.contains('asking')){ls.set('cash');o.disconnect()}}).observe(b,{attributes:true,attributeFilter:['class']})};
