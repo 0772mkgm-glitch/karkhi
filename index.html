@@ -225,7 +225,7 @@ const LORD=["تمن ومرق","دجاجه ام ال15","دجاجه ام 20","ن�
 const rankL=m=>{const i=LORD.indexOf(m.n);return i<0?LORD.length:i};
 function setCat(k){cat=k;menu()}
 let ms=[];
-function tgS(i,j){if(j===0){sel.push([0]);ms=[];step(i);return}const cur=MENU[i].st[sel.length],mx=cur===S?Infinity:2,p=ms.indexOf(j);if(p>=0)ms=ms.filter(v=>v!==j);else{if(ms.length>=mx)ms.shift();ms.push(j)}step(i)}
+function tgS(i,j){if(j===0){sel.push([0]);ms=[];step(i);return}const cur=MENU[i].st[sel.length],mx=cur===S?Infinity:2,p=ms.indexOf(cur===R&&j===1&&ms.includes(99)?99:j);if(p>=0)ms=ms.filter(v=>v!==ms[p]);else{if(ms.length>=mx)ms.shift();ms.push(j)}step(i)}
 function tap(i){
  const m=MENU[i];
  if(m.sp){$("mt").textContent="طلب خاص";$("mo").innerHTML='<input id="spt" placeholder="اكتب الطلب هنا" style="margin-bottom:8px">'+(type==="take"||type==="tray"?'<input id="spp" inputmode="numeric" placeholder="💵 السعر (اختياري)" style="margin-bottom:8px">':'')+'<button class="opt" style="background:var(--ac);color:var(--ac2)" onclick="addSp()">إضافة</button>';$("md").classList.add("on");setTimeout(()=>$("spt").focus(),50);return}
@@ -237,13 +237,13 @@ function tap(i){
 function step(i){
  const m=MENU[i],k=sel.length;
  if(m.dl&&k)m.st[1]=sel[0]===0?{t:"السوب",o:["احمر","اصفر"]}:S;
- if(k>=m.st.length){add(i,sel.map((j,x)=>(m.st[x]===R?"التمن: ":m.st[x]===S?"المرق: ":"")+(Array.isArray(j)?[...new Set(j)].map(y=>{const n=j.filter(v=>v===y).length;return m.st[x].o[y]+(n>1?" ×"+n:"")}).join(" + "):m.st[x].o[j])).join(" - "));return}
+ if(k>=m.st.length){add(i,sel.map((j,x)=>(m.st[x]===R?"التمن: ":m.st[x]===S?"المرق: ":"")+(Array.isArray(j)?[...new Set(j)].map(y=>{const n=j.filter(v=>v===y).length;return (m.st[x]===R&&y===99?"ابيض عليه شعريه":m.st[x].o[y])+(n>1?" ×"+n:"")}).join(" + "):m.st[x].o[j])).join(" - "));return}
  $("mt").textContent=m.n+" — "+m.st[k].t+(m.st[k]===S?" (اختار شكد ما تريد)":m.st[k]===R?" (واحد أو اثنين)":"");
- $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>j&&off[(m.st[k]===S?"S:":"R:")+o]?"":`<button class="opt" style="${ms.includes(j)?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" ${m.st[k]===S&&j?`data-s="${j}" data-si="${i}"`:""} onclick="tgS(${i},${j})">${ms.includes(j)?"✓ ":""}${o}${ms.filter(v=>v===j).length>1?" ×"+ms.filter(v=>v===j).length:""}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
+ $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>j&&off[(m.st[k]===S?"S:":"R:")+o]?"":`<button class="opt" style="${(ms.includes(j)||m.st[k]===R&&j===1&&ms.includes(99))?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" ${j&&(m.st[k]===S||j===1)?`data-s="${j}" data-si="${i}"`:""} onclick="tgS(${i},${j})">${(ms.includes(j)||m.st[k]===R&&j===1&&ms.includes(99))?"✓ ":""}${m.st[k]===R&&j===1&&ms.includes(99)?"ابيض عليه شعريه":o}${ms.filter(v=>v===j).length>1?" ×"+ms.filter(v=>v===j).length:""}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
  $("md").classList.add("on");
 }
 {let t;const stop=()=>clearTimeout(t);
-document.addEventListener('pointerdown',e=>{held=false;const q=e.target.closest('[data-s]');if(q){stop();t=setTimeout(()=>{held=true;ms.push(+q.dataset.s);step(+q.dataset.si)},550);return}const b=e.target.closest('[data-i]');if(!b)return;const m=MENU[b.dataset.i];if(m.sp||m.grp)return;t=setTimeout(()=>{held=true;orderPrice(m)},550)});
+document.addEventListener('pointerdown',e=>{held=false;const q=e.target.closest('[data-s]');if(q){stop();t=setTimeout(()=>{held=true;const i=+q.dataset.si,j=+q.dataset.s;if(MENU[i].st[sel.length]===R){const v=ms.includes(99)?j:99,at=ms.findIndex(y=>y===j||y===99);if(at>=0)ms[at]=v;else{if(ms.length>=2)ms.shift();ms.push(v)}}else ms.push(j);step(i)},550);return}const b=e.target.closest('[data-i]');if(!b)return;const m=MENU[b.dataset.i];if(m.sp||m.grp)return;t=setTimeout(()=>{held=true;orderPrice(m)},550)});
 ['pointerup','pointercancel','pointermove'].forEach(n=>document.addEventListener(n,e=>{if(n!=='pointermove'||Math.abs(e.movementY)>4)stop()}));
 document.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-i],[data-s]'))e.preventDefault()})}
