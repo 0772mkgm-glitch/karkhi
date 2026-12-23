@@ -464,7 +464,7 @@ $("acc").onclick=()=>{af="take";acc()};$("kbtn").onclick=kOpen;$("kx").onclick=(
 const H="61172e08f8b84d0a47e99335dad6f377ea2914ff1e39f5af850cec0d1d9d1e3d";
 async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 let gateFn=null,curH=H;const H0="dcfd8f6c5461fed9fc14e539900f4c796c3c1e844460dd809e92b7b7c4914961";
-function gate(fn,h,c){if(h!=='a6315f9e634db5110a7e326487d8fe21082f7c5c5c84c899267474a5d7349134'&&st.get('vip')){document.body.classList.remove('asking');if(fn)fn();return}gateFn=fn;curH=h||H;$("pincl").style.display=c===false?"none":"block";$("pin").value="";$("pinmsg").textContent="";document.body.classList.add("asking");setTimeout(()=>$("pin").focus(),50)}
+function gate(fn,h,c){if(h!=='a6315f9e634db5110a7e326487d8fe21082f7c5c5c84c899267474a5d7349134'&&st.get('vip')){document.body.classList.remove('asking');if(fn)fn();return}gateFn=fn;curH=h||H;$("pincl").style.display=c===false?"none":"block";$("pin").value="";$("pinmsg").textContent="";document.body.classList.add("asking");setTimeout(()=>{let w;try{w=localStorage.getItem("who")}catch(e){}if(w!=="abu"&&w!=="bike")$("pin").focus()},50)}
 async function tryPin(){let ok=false;try{ok=(await sha("kh|"+$("pin").value))===curH}catch(e){}if(ok){document.body.classList.remove("asking");const f=gateFn;gateFn=null;if(f)f()}else{$("pinmsg").textContent="الرمز غير صحيح";$("pin").value=""}}
 $("pinbtn").onclick=tryPin;$("pin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
 if(location.hash!=="#kitchen")try{if(sessionStorage.getItem("ok")!=="1")gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}},H0,false)}catch(e){gate(null,H0,false)}
