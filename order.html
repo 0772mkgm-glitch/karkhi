@@ -1,12 +1,16 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مطعم الكرخي - الطلبات</title><style>
-:root{--bg:#fbfcfa;--card:#fff;--ink:#14261f;--g:#0f5c47;--y:#f2b233;--line:#dde5df;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1a16;--card:#17261f;--ink:#eef4f0;--line:#2b4036}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}header{background:var(--g);color:#fff;padding:18px;font-size:24px;font-weight:800;border-bottom:5px solid var(--y)}
-main{max-width:560px;margin:auto;padding:14px 14px 120px}input,select,button{font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;background:var(--card);color:var(--ink);box-sizing:border-box}
+:root{--bg:#f7f2f5;--card:#fff;--ink:#2b1020;--g:#6d1f47;--y:#ff9f43;--line:#ead9e2;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#1c0f17;--card:#2c1a24;--ink:#fbeef4;--line:#4a2c3c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}header{background:var(--g);color:#fff;padding:16px;font-size:23px;font-weight:800;text-align:center;border-radius:0 0 28px 28px}
+main{max-width:600px;margin:auto;padding:12px 12px 110px}input,select,button{font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--card);color:var(--ink);box-sizing:border-box}
 .w{width:100%;margin:5px 0}button{cursor:pointer}.go{background:var(--g);color:#fff;border:0;font-weight:700}
-.r{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.r span{flex:1}.r b{min-width:22px;text-align:center}
-.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
-footer{position:fixed;bottom:0;left:0;right:0;padding:12px;background:var(--card);border-top:1px solid var(--line)}</style></head><body><header>مطعم الكرخي</header><main id="m"></main>
+.tabs{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}.tabs button{flex:1;border-radius:30px;font-weight:700;padding:10px 4px}.tabs .on{background:var(--y);color:#2b1020;border-color:var(--y)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.t{position:relative;display:flex}
+.t>.a{flex:1;min-height:92px;border-radius:20px;border-bottom:4px solid var(--y);font-weight:700}.t small{display:block;font-weight:400;opacity:.7;margin-top:6px}
+.t.sel>.a{background:var(--g);color:#fff}.t .n,.t .m{position:absolute;top:-4px;min-width:34px;height:34px;padding:0;border-radius:17px;display:none;align-items:center;justify-content:center;font-weight:800}
+.t .n{left:-2px;background:var(--y);color:#2b1020;border:0}.t .m{right:-2px}.t.sel .n,.t.sel .m{display:flex}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+footer{position:fixed;bottom:0;left:0;right:0;padding:12px;background:var(--card);border-top:1px solid var(--line)}footer .w{border-radius:30px;margin:0}</style></head><body><header>مطعم الكرخي</header><main id="m"></main>
 <script>
 const DB='https://karkhi-default-rtdb.firebaseio.com/k/',$=i=>document.getElementById(i),m=$('m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),f=n=>n.toLocaleString('en-US');
@@ -69,10 +73,17 @@ async function claim(){const u=DB+node+'/dev.json',r=await fetch(u,{headers:{'X-
  return (await fetch(u,{method:'PUT',headers:{'if-match':r.headers.get('ETag')},body:JSON.stringify(dev)})).ok}
 async function enter(c){c=c.trim().toUpperCase();if(!c)return login();try{node=await sha('cust|'+c);info=await api(node+'/info');if(!info)return login('المعرف غير صحيح');
  if(!await claim())return login('هذا المعرف مسجل على جهاز ثاني. راجع المطعم.');pr=await api(node+'/prices');code=c;localStorage.setItem('kc',c);shop()}catch(e){login('ماكو اتصال، جرب مرة ثانية')}}
-function shop(){m.innerHTML=`<h3>هلا ${esc(info.name)}</h3><p>${TY[info.type]}</p>`+MENU.map(([n],i)=>`<div class="r"><span>${n}<br><small>${f(price(i,info.type,pr))}</small></span><button onclick="add(${i},-1)">−</button><b id="q${i}">${q[i]||0}</b><button onclick="add(${i},1)">+</button></div>`).join('')+
- `<select class="w" id="s"><option value="">لون السوب (إذا ويه طلبك)</option><option>اصفر</option><option>احمر</option><option>اصفر واحمر</option></select><input class="w" id="n" placeholder="ملاحظة أو العنوان" maxlength="200"><div id="mine"></div><footer><button class="w go" id="send" onclick="send()"></button></footer>`;total();mine()}
-function add(i,d){q[i]=Math.max(0,Math.min(50,(q[i]||0)+d));$('q'+i).textContent=q[i];total()}
-function total(){const t=Object.keys(q).reduce((a,i)=>a+q[i]*price(+i,info.type,pr),0);$('send').textContent=`أرسل الطلب: ${f(t)}${info.type==='take'?' + التوصيل':''}`}
+const CATS=['ريوك','غده','صواني','مشروبات'];let tab=0;
+const cat=i=>MENU[i][0].startsWith('صينيه ام')?2:i>=MENU.length-4?3:i<14?0:1;
+function shop(){m.innerHTML=`<h3>هلا ${esc(info.name)} (${TY[info.type]})</h3><div class="tabs">${CATS.map((c,i)=>`<button id="tb${i}" onclick="pick(${i})">${c}</button>`).join('')}</div><div class="grid">`+
+MENU.map(([n],i)=>`<div class="t" id="t${i}" data-c="${cat(i)}"><button class="a" onclick="add(${i},1)">${n}<small>${f(price(i,info.type,pr))}</small></button><b class="n" id="q${i}"></b><button class="m" onclick="add(${i},-1)">−</button></div>`).join('')+
+`</div><div id="cart"></div><select class="w" id="s"><option value="">لون السوب (إذا ويه طلبك)</option><option>اصفر</option><option>احمر</option><option>اصفر واحمر</option></select><input class="w" id="n" placeholder="ملاحظة أو العنوان" maxlength="200"><div id="mine"></div><footer><button class="w go" id="send" onclick="send()"></button></footer>`;pick(tab);MENU.forEach((x,i)=>paint(i));total();mine()}
+function pick(c){tab=c;CATS.forEach((x,i)=>$('tb'+i).className=i===c?'on':'');MENU.forEach((x,i)=>$('t'+i).style.display=cat(i)===c?'flex':'none')}
+function paint(i){$('t'+i).className=q[i]?'t sel':'t';$('t'+i).style.display=cat(i)===tab?'flex':'none';$('q'+i).textContent=q[i]||''}
+function add(i,d){q[i]=Math.max(0,Math.min(50,(q[i]||0)+d));paint(i);total()}
+function total(){const it=Object.keys(q).filter(i=>q[i]),t=it.reduce((a,i)=>a+q[i]*price(+i,info.type,pr),0);
+$('cart').innerHTML=it.length?'<div class="box"><b>طلبك</b><br>'+it.map(i=>`${q[i]} × ${MENU[i][0]} = ${f(q[i]*price(+i,info.type,pr))}`).join('<br>')+'</div>':'';
+$('send').textContent=`أرسل الطلب: ${f(t)}${info.type==='take'?' + التوصيل':''}`}
 async function send(){const items=Object.keys(q).filter(i=>q[i]).map(i=>[+i,q[i]]);if(!items.length)return alert('اختار أكلة أولاً');$('send').disabled=true;
  try{if(!await claim())return login('المعرف مسجل على جهاز ثاني');await api(node+'/orders/'+Date.now(),'PUT',{items,soup:$('s').value,note:$('n').value});q={};shop();alert('وصل طلبك')}catch(e){alert('ما انرسل، جرب مرة ثانية');$('send').disabled=false}}
 async function mine(){const o=await api(node+'/orders').catch(()=>null);if(o&&$('mine'))$('mine').innerHTML='<h4>طلباتك الأخيرة</h4>'+Object.entries(o).reverse().slice(0,5).map(([k,v])=>`<div class="box">${new Date(+k).toLocaleString('ar-IQ')}<br>${v.done?'تم التجهيز':'مرسل للمطعم'}</div>`).join('')}
