@@ -124,9 +124,22 @@ body.asking #lock{background:linear-gradient(#06454c,#063a40)!important}
 
 .box{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:10px}.w{width:100%;margin:5px 0}.go{background:var(--ac);color:var(--ac2);border:0;border-radius:14px;padding:13px;font-weight:900}.box button{padding:8px 12px}main>h3,main>p,main>input,main>button,#o{margin-inline:10px}main>input,main>button{width:calc(100% - 20px)}
 .act .c{background:var(--bd);color:var(--tx)}.act .p{background:var(--hi);color:var(--hi2)}
-:root:root:root{color-scheme:dark;--bg:#0d0c0a;--card:#191712;--tx:#f7f1de;--mut:#b3a98c;--ac:#d4af37;--ac2:#171307;--bd:#3a3322;--hi:#e8c55a;--hi2:#171307;--ink:#050504}
-.hd{background:linear-gradient(135deg,#000,#2b2410);border:1px solid #d4af37;color:#f3d77a}
-.tot{background:#000;border:1px solid #d4af37;color:#f7f1de}.tot #total{color:#e8c55a}
+
+:root:root:root:root{color-scheme:light;--bg:#fbf0da;--card:#fffaee;--tx:#1d1a12;--mut:#6f6249;--ac:#0f3b25;--ac2:#fff;--bd:#e0bd6a;--hi:#f8bd2c;--hi2:#1d1a12;--ink:#0f3b25}
+html body{background:var(--bg);font-family:Cairo,Tahoma,sans-serif}
+html body .app{padding-bottom:110px}html body .app .card{background:transparent;border:0;box-shadow:none;padding:4px}
+html body .hd{justify-content:center;text-align:center;margin:14px 4px;padding:8px 10px 14px;border:4px solid #b9793a;border-radius:30px;color:#fff;background:repeating-linear-gradient(177deg,#4a2710 0 9px,#5a3115 9px 14px,#3f200c 14px 22px);box-shadow:0 8px 18px -6px #0008,inset 0 0 22px #0008}
+.hd .hat{font-size:30px;line-height:1.2}html body .hd .ttl{font-size:22px;font-weight:900}.hd .big{font-size:46px;font-weight:900;color:#ffc531;line-height:1.15;text-shadow:0 3px 0 #2a1406}html body .hd .sub{opacity:1;font-size:15px;font-weight:700}
+html body .tabs{background:#fdf5e3;border:2px solid var(--bd);border-radius:22px}
+html body .tabs button{font-size:22px;font-weight:900;color:var(--tx);background:transparent;border-radius:18px}html body .tabs button.on{background:var(--ac);color:#fff;border:2px solid #e8b948}.tabs button span{color:#ffc531;margin-inline-end:8px}
+html body .grid{grid-template-columns:1fr 1fr;gap:12px 10px}
+html body .item{position:relative;overflow:hidden;min-height:88px;padding:8px 8px 8px 42px;border:2px solid var(--bd);border-radius:20px;background:linear-gradient(#fffcf4,#fbefd4);color:var(--tx);font-size:17px;font-weight:900;box-shadow:0 5px 10px -5px #0006}
+html body .item::before{content:"";position:absolute;top:-16px;right:-16px;left:auto;bottom:auto;width:32px;height:32px;border-radius:50%;background:var(--ac);opacity:1}
+html body .item::after{content:"‹";position:absolute;left:8px;top:50%;right:auto;bottom:auto;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;font:900 24px/27px Arial;text-align:center;opacity:1}
+html body .item small{background:var(--hi);color:var(--hi2);border-radius:12px;padding:0 16px;margin-top:6px;font-size:17px;font-weight:900}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;gap:6px;background:var(--ac);border-top:5px solid #e8b948;border-radius:24px 24px 0 0;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;background:transparent;border:0;border-radius:16px;color:#fff;font:700 14px Cairo,sans-serif;padding:6px}.nav button b{display:block;font-size:22px}.nav button:first-child{background:var(--hi);color:var(--hi2)}
+.nav button:first-child{font-size:21px;font-weight:900;padding:14px}
 </style></head><body><main id="m"></main><div class="modal" id="md"><div class="card"><h3 id="mt"></h3><div id="mo"></div></div></div>
 <script>
 const DB='https://karkhi-default-rtdb.firebaseio.com/k/',$=i=>document.getElementById(i),m=$('m');
@@ -199,8 +212,8 @@ const ix=n=>MENU.findIndex(x=>x[0]===n),has=p=>MENU.map((x,i)=>i).filter(i=>p(ME
 const G={'لحم':()=>has(n=>/^(قوزي|تشريب لحم|دليميه لحم)/.test(n)),'صواني عليهه دجاج او لحم':()=>has(n=>/^صينيه ام \d/.test(n)),'مشروبات':()=>has(n=>/^(لبن|ببسي|سفن|ميرندا)$/.test(n))};
 const LUNCH='تمن ومرق,دجاجه ام ال15,دجاجه ام 20,نص دجاج ع التمن,ربع ع التمن,ربع مكحل,ربع ناشف,تشريب اجنحه,تشريب دجاج,دليميه بدون,لحم,سمج,صواني عليهه دجاج او لحم,مشروبات,صينيه ام ال7,صينيه ام ال10,دليميه ام ال7,دليميه ام ال10'.split(',');
 const item=i=>`<button class="item" onclick="add(${i},1)">${MENU[i][0]}<small>${f(price(i,info.type,pr))}</small></button>`;
-function shop(){m.className='app';m.innerHTML=`<div class="card"><div class="hd"><div><div class="ttl">مطعم الكرخي</div><div class="sub">هلا ${esc(info.name)} (${TY[info.type]})</div></div><div class="stamp">🍳</div></div><div class="tabs" id="cats"></div><div class="grid" id="menu"></div></div><div class="card"><div id="cart"></div><select id="soup"><option value="">لون السوب</option><option>اصفر</option><option>احمر</option><option>اصفر واحمر</option></select><input id="note" placeholder="📝 ملاحظة (اختياري)" style="margin:8px 0"><div class="tot"><span>المجموع</span><span id="total">0</span></div><div class="act"><button class="c" onclick="q={};total()">إلغاء</button><button class="p" id="send" onclick="send()">ارسال</button></div><div id="mine"></div></div>`;pick(tab);total();mine()}
-function pick(c){tab=c;$('cats').innerHTML=[['b','ريوك'],['l','غده']].map(([k,l])=>`<button class="${k===c?'on':''}" onclick="pick('${k}')">${l}</button>`).join('');
+function shop(){m.className='app';m.innerHTML=`<div class="card"><div class="hd"><div><div class="hat">👨‍🍳</div><div class="ttl">مطعم</div><div class="big">الكرخي</div><div class="sub">— هلا ${esc(info.name)} (${TY[info.type]}) —</div></div></div><div class="tabs" id="cats"></div><div class="grid" id="menu"></div></div><div class="card"><div id="cart"></div><select id="soup"><option value="">لون السوب</option><option>اصفر</option><option>احمر</option><option>اصفر واحمر</option></select><input id="note" placeholder="📝 ملاحظة (اختياري)" style="margin:8px 0"><div class="tot"><span>المجموع</span><span id="total">0</span></div><div class="act"><button class="c" onclick="q={};total()">إلغاء</button></div></div><div class="nav"><button id="send" onclick="ask()">ارسال الطلب للمطعم</button></div>`;pick(tab);total()}
+function pick(c){tab=c;$('cats').innerHTML=[['b','ريوك'],['l','غده']].map(([k,l])=>`<button class="${k===c?'on':''}" onclick="pick('${k}')">${k==='b'?'<span>☀</span>':'<span>▦</span>'}${l}</button>`).join('');
 $('menu').innerHTML=c==='b'?MENU.slice(0,14).map((x,i)=>item(i)).join(''):LUNCH.map(n=>G[n]?`<button class="item" onclick="group('${n}')">${n}<small>▾</small></button>`:item(ix(n))).join('')}
 function group(n){$('mt').textContent=n;$('mo').innerHTML=G[n]().map(i=>`<button class="opt" onclick="add(${i},1);shut()">${MENU[i][0]} - ${f(price(i,info.type,pr))}</button>`).join('')+'<button class="opt" onclick="shut()">إلغاء</button>';$('md').classList.add('on')}
 function shut(){$('md').classList.remove('on')}
@@ -208,6 +221,8 @@ function add(i,d){q[i]=Math.max(0,Math.min(50,(q[i]||0)+d));total()}
 function total(){const it=Object.keys(q).filter(i=>q[i]);
 $('cart').innerHTML=it.length?it.map(i=>`<div class="row"><div class="n">${MENU[i][0]}<small>${f(price(+i,info.type,pr))}</small></div><div class="q"><button onclick="add(${i},-1)">−</button><b>${q[i]}</b><button onclick="add(${i},1)">+</button></div><b style="min-width:60px;text-align:left">${f(q[i]*price(+i,info.type,pr))}</b></div>`).join(''):'<p style="color:var(--mut);text-align:center">لا توجد أصناف</p>';
 $('total').textContent=f(it.reduce((a,i)=>a+q[i]*price(+i,info.type,pr),0))+(info.type==='take'?' + التوصيل':'')}
+function ask(){if(!Object.values(q).some(x=>x))return alert('اختار أكلة أولاً');$('mt').textContent='تأكيد الطلب';
+$('mo').innerHTML=`<p style="font-size:22px;font-weight:900;text-align:center">حسابك ${$('total').textContent} دينار<br>هل أنت موافق؟</p><button class="opt" style="background:var(--ac);color:#fff" onclick="shut();send()">نعم، ارسل</button><button class="opt" onclick="shut()">لا</button>`;$('md').classList.add('on')}
 async function send(){const items=Object.keys(q).filter(i=>q[i]).map(i=>[+i,q[i]]);if(!items.length)return alert('اختار أكلة أولاً');$('send').disabled=true;
  try{if(!await claim())return login('المعرف مسجل على جهاز ثاني');await api(node+'/orders/'+Date.now(),'PUT',{items,soup:$('soup').value,note:$('note').value});q={};shop();alert('وصل طلبك')}catch(e){alert('ما انرسل، جرب مرة ثانية');$('send').disabled=false}}
 async function mine(){const o=await api(node+'/orders').catch(()=>null);if(o&&$('mine'))$('mine').innerHTML='<h4>طلباتك الأخيرة</h4>'+Object.entries(o).reverse().slice(0,5).map(([k,v])=>`<div class="box">${new Date(+k).toLocaleString('ar-IQ')}<br>${v.done?'تم التجهيز':'مرسل للمطعم'}</div>`).join('')}
