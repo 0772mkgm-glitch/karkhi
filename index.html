@@ -844,7 +844,7 @@ const first=Q("hist"),host=first.parentNode,mb=document.createElement("button");
 const links=[...host.querySelectorAll("button.link")];host.appendChild(mb);links.forEach(b=>hid.appendChild(b));
 mb.onclick=()=>gate(()=>{Q("mt").textContent="إدارة";const o=Q("mo");o.innerHTML="";
  const item=(t,fn)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{Q("md").classList.remove("on");fn()};o.appendChild(b)};
- links.forEach(b=>item(b.textContent,()=>b.click()));item("💵 يوميات",openYom);item("🍽️ عامل الصواني",()=>window.abAdmin());item("🛵 سائق الدراجة",()=>window.abAdmin("bike"));Q("md").classList.add("on")});
+ links.forEach(b=>item(b.textContent,()=>b.click()));item("💵 يوميات",openYom);item("🪪 معرفات الزبائن",()=>{const w=document.createElement("div");w.style.cssText="position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:var(--bg)";const x=document.createElement("button");x.className="opt";x.textContent="✖ رجوع للكاشير";x.onclick=()=>w.remove();const f=document.createElement("iframe");f.src="order.html#admin";f.allow="clipboard-write";f.style.cssText="flex:1;border:0;width:100%";w.append(x,f);document.body.appendChild(w)});item("🍽️ عامل الصواني",()=>window.abAdmin());item("🛵 سائق الدراجة",()=>window.abAdmin("bike"));Q("md").classList.add("on")});
 })();
 </script>
 <style>
