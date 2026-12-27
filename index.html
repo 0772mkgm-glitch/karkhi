@@ -301,15 +301,39 @@ function sugg(){const sg=$("sg"),pg=$("pg");sg.innerHTML="";pg.innerHTML="";_sg=
  const by=(a,b)=>m[b].c-m[a].c||m[b].ts-m[a].ts,l=all.filter(k=>k!==q&&k.startsWith(q)).sort(by).concat(all.filter(k=>k!==q&&!k.startsWith(q)&&k.includes(q)).sort(by)).slice(0,6);
  _sg=l.map(k=>m[k]);sg.innerHTML=_sg.map((e,i)=>`<button type="button" class="nm" onclick="pickName(${i})">${esc(e.n)}</button>`).join("")}
 function pickName(i){const e=_sg[i];if(!e)return;$("ref").value=e.n;$("warn").style.display="none";sugg()}
-function pickPh(i){if(_pg[i]!==undefined)$("ph").value=_pg[i]}
+function pickPh(i){if(_pg[i]!==undefined){$("ph").value=_pg[i];$("ph").dispatchEvent(new Event("input"))}}
 function refv(){return type==="hall"?$("tbl").value:type==="halltake"?"":($("ref").value+(type==="take"&&$("ph").value.trim()?" "+$("ph").value.trim():""))}
-function reset(){cart=[];$("ref").value="";$("ph").value="";$("tbl").value="";sugg();$("note").value="";$("fare").value="";op={};noGift=false;menu();render();lastO()}
-$("clr").onclick=()=>{if(!cart.length)return reset();ask("إلغاء الطلب","إلغاء الطلب الحالي؟",()=>{$("md").classList.remove("on");reset()})};
+function reset(){if(edTs){edTs=0;type=edType;tabs();edUI()}cart=[];$("ref").value="";$("ph").value="";$("tbl").value="";sugg();$("note").value="";$("fare").value="";op={};noGift=false;menu();render();lastO()}
+$("clr").onclick=()=>{if(!cart.length&&!edTs)return reset();ask("إلغاء الطلب",edTs?"إلغاء التعديل؟ الطلب يبقى مثل ما كان":"إلغاء الطلب الحالي؟",()=>{$("md").classList.remove("on");reset()})};
 $("mx").onclick=()=>$("md").classList.remove("on");
+function rcHtml(l,id,d){return `<h2>مطعم الكرخي</h2><div class="c">طلب رقم ${id} - ${l}</div><div class="c">${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>${refv()?`<div class="c"><b>${refv()}</b></div>`:""}<hr><table>${cart.map(c=>`<tr><td>${c.name}</td><td>${c.q}×</td><td style="text-align:left">${c.pr?fmt(c.pr*c.q):""}</td></tr>`).join("")}</table>${$("note").value.trim()?`<div class="c" style="margin-top:6px"><b>ملاحظة: ${esc($("note").value.trim())}</b></div>`:""}${fareV()?`<div class="c">الكروه: ${fmt(fareV())}</div>`:""}${sum()?`<div class="t"><span>المجموع</span><span>${fmt(sum())}</span></div>`:""}<div class="c" style="margin-top:8px">انتبه للملاحظات دائماً</div>`}
+/* تعديل طلب من السجل (ضغط مطول) */
+let edTs=0,edType="";
+function askEdit(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;ask("تعديل الطلب #"+x.id,"هل تريد تعديل هذا الطلب؟"+(cart.length&&!edTs?"<br><small>الطلب الحالي بالكاشير راح ينمسح</small>":""),()=>{$("md").classList.remove("on");startEdit(ts)})}
+function startEdit(ts){const x=getO().find(o=>o.ts===ts);if(!x)return;const back=edTs?edType:type;reset();edType=back;edTs=ts;
+ type=kf(x)||type;tabs();
+ if(type==="hall")$("tbl").value=x.r||"";else if(type==="take"){const sp=splitRef(x.r);$("ref").value=x.nm!==undefined?x.nm:sp[0];$("ph").value=x.nm!==undefined?(x.ph||""):sp[1]}else if(type==="tray")$("ref").value=x.r||"";
+ $("note").value=x.note||"";$("fare").value=x.fare||"";
+ const gift=c=>c.name==="تشريب ضيافة"&&!c.pr;
+ cart=(x.items||[]).filter(c=>!gift(c)).map(c=>({name:c.name,pr:c.pr,q:c.q}));
+ noGift=!(x.items||[]).some(gift)&&giftOK();
+ menu();render();sugg();edUI(x.id);window.scrollTo(0,0)}
+function edUI(id){$("prt").textContent=edTs?"حفظ":"ارسال";let e=$("edbar");if(!e){e=document.createElement("div");e.id="edbar";e.style.cssText="font-weight:700;text-align:center;border:2px dashed var(--hi);border-radius:12px;padding:6px;margin-bottom:8px";$("cart").before(e)}e.textContent=edTs?"✏️ تعديل الطلب #"+id:"";e.style.display=edTs?"block":"none"}
+function saveEdit(){const x=getO().find(o=>o.ts===edTs);if(!x){toastMsg("⚠️ هذا الطلب انحذف من السجل",4000);reset();return}
+ const l=TYPES.find(t=>t[0]===type)[1],r=refv(),p={k:type,l,r,t:sum(),fare:fareV(),note:$("note").value.trim(),items:cart.map(c=>({name:c.name,pr:c.pr,q:c.q})),h:rcHtml(l,x.id,new Date(x.ts))};
+ if(type==="hall"||type==="halltake")p.paid=undefined;else if(x.paid===undefined)p.paid=false;
+ if(type==="take"||type==="tray"){let nm=$("ref").value.trim(),ph=type==="take"?$("ph").value.trim():"";if(!ph){const sp=splitRef(nm);nm=sp[0];ph=sp[1]}p.nm=nm;p.ph=ph}
+ updO(x.ts,p);reset();toastMsg("✓ تم حفظ التعديل",3000)}
+{let t,px,py;const stop=()=>clearTimeout(t);
+document.addEventListener("pointerdown",e=>{stop();const r=e.target.closest("[data-ed]");if(!r||e.target.closest("button"))return;px=e.clientX;py=e.clientY;t=setTimeout(()=>{held=true;askEdit(+r.dataset.ed)},550)});
+document.addEventListener("pointermove",e=>{if(Math.abs(e.clientX-px)>10||Math.abs(e.clientY-py)>10)stop()});
+["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,stop));
+document.addEventListener("contextmenu",e=>{if(e.target.closest("[data-ed]"))e.preventDefault()})}
 $("prt").onclick=()=>{
  if(!cart.length)return;if(type!=="halltake"&&!(type==="hall"?$("tbl").value:$("ref").value).trim()){const w=$("warn");w.textContent=type==="hall"?"⚠️ اختر الطاولة قبل الارسال":"⚠️ اكتب اسم الزبون قبل الارسال";w.style.display="block";(type==="hall"?$("tbl"):$("ref")).focus();window.scrollTo(0,0);return}
- const l=TYPES.find(t=>t[0]===type)[1],d=new Date();
- $("rc").innerHTML=`<h2>مطعم الكرخي</h2><div class="c">طلب رقم ${seq} - ${l}</div><div class="c">${d.toLocaleDateString("en-GB")} ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>${refv()?`<div class="c"><b>${refv()}</b></div>`:""}<hr><table>${cart.map(c=>`<tr><td>${c.name}</td><td>${c.q}×</td><td style="text-align:left">${c.pr?fmt(c.pr*c.q):""}</td></tr>`).join("")}</table>${$("note").value.trim()?`<div class="c" style="margin-top:6px"><b>ملاحظة: ${esc($("note").value.trim())}</b></div>`:""}${fareV()?`<div class="c">الكروه: ${fmt(fareV())}</div>`:""}${sum()?`<div class="t"><span>المجموع</span><span>${fmt(sum())}</span></div>`:""}<div class="c" style="margin-top:8px">انتبه للملاحظات دائماً</div>`;
+ if(edTs){saveEdit();return}
+ const l=TYPES.find(t=>t[0]===type)[1];
+ $("rc").innerHTML=rcHtml(l,seq,new Date());
  seq++;st.set("seq",seq);saveOrder(l,refv());
  doPrint();
  reset();
@@ -377,7 +401,7 @@ function hist(){
  const o=day.filter(x=>kf(x)===hf),tot=o.reduce((a,x)=>a+x.t,0),un=o.filter(x=>x.paid===false).reduce((a,x)=>a+x.t,0);
  $("mt").textContent="سجل الطلبات";
  const nb="padding:8px 12px;font-size:14px;width:auto;margin:0";
- $("mo").innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button class="opt" style="${nb}" onclick="setDay(-1)">السابق</button><input type="date" value="${ymd(hd)}" onchange="pickDay(this.value)" style="flex:1;min-width:0"><button class="opt" style="${nb}" onclick="setDay(1)">التالي</button></div>${isT?"":`<button class="opt" style="padding:8px;font-size:14px" onclick="hd=new Date();hist()">رجوع لليوم</button>`}<div class="tabs">${TYPES.filter(t=>t[0]!=="hall").map(([k,l])=>`<button class="${k===hf?"on":""}" style="padding:8px;font-size:14px" onclick="setHf('${k}')">${l} (${day.filter(x=>kf(x)===k).length})</button>`).join("")}</div><div style="margin-bottom:8px">${isT?"اليوم":hd.toLocaleDateString("en-GB")} · طلبات ${TYPES.find(t=>t[0]===hf)[1]}: <b>${o.length}</b> · المجموع: <b>${fmt(tot)}</b>${hf!=="hall"&&un?` · غير مستلم: <b style="color:#dc2626">${fmt(un)}</b>`:""}</div>`+(o.length?o.slice().reverse().map(x=>{const d=new Date(x.ts);return `<div class="row" style="align-items:flex-start"><div class="n"><b>#${x.id} ${x.l}${x.r?" - "+esc(x.r):""}</b><small>${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${x.t?" · "+fmt(x.t):""}</small><div style="font-size:14px;margin-top:4px">${(x.items||[]).map(i=>`${i.q}× ${i.name}`).join("<br>")}</div>${x.note?`<div style="font-size:14px;margin-top:4px;color:var(--mut)">📝 ${esc(x.note)}</div>`:""}${x.paid!==undefined?payRow(x,"h"):""}</div><div class="q"><button onclick="rep(${x.ts})">🖨</button><button onclick="del(${x.ts})">🗑</button></div></div>`}).join(""):'<p style="color:var(--mut);text-align:center">لا توجد طلبات في هذا اليوم</p>')+'<div style="height:8px"></div>';
+ $("mo").innerHTML=`<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><button class="opt" style="${nb}" onclick="setDay(-1)">السابق</button><input type="date" value="${ymd(hd)}" onchange="pickDay(this.value)" style="flex:1;min-width:0"><button class="opt" style="${nb}" onclick="setDay(1)">التالي</button></div>${isT?"":`<button class="opt" style="padding:8px;font-size:14px" onclick="hd=new Date();hist()">رجوع لليوم</button>`}<div class="tabs">${TYPES.filter(t=>t[0]!=="hall").map(([k,l])=>`<button class="${k===hf?"on":""}" style="padding:8px;font-size:14px" onclick="setHf('${k}')">${l} (${day.filter(x=>kf(x)===k).length})</button>`).join("")}</div><div style="margin-bottom:8px">${isT?"اليوم":hd.toLocaleDateString("en-GB")} · طلبات ${TYPES.find(t=>t[0]===hf)[1]}: <b>${o.length}</b> · المجموع: <b>${fmt(tot)}</b>${hf!=="hall"&&un?` · غير مستلم: <b style="color:#dc2626">${fmt(un)}</b>`:""}</div>`+(o.length?o.slice().reverse().map(x=>{const d=new Date(x.ts);return `<div class="row" data-ed="${x.ts}" style="align-items:flex-start;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><div class="n"><b>#${x.id} ${x.l}${x.r?" - "+esc(x.r):""}</b><small>${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${x.t?" · "+fmt(x.t):""}</small><div style="font-size:14px;margin-top:4px">${(x.items||[]).map(i=>`${i.q}× ${i.name}`).join("<br>")}</div>${x.note?`<div style="font-size:14px;margin-top:4px;color:var(--mut)">📝 ${esc(x.note)}</div>`:""}${x.paid!==undefined?payRow(x,"h"):""}</div><div class="q"><button onclick="rep(${x.ts})">🖨</button><button onclick="del(${x.ts})">🗑</button></div></div>`}).join(""):'<p style="color:var(--mut);text-align:center">لا توجد طلبات في هذا اليوم</p>')+'<div style="height:8px"></div>';
  $("md").classList.add("on");
 }
 function histOld(){
@@ -498,6 +522,14 @@ $("pinbtn").onclick=tryPin;$("pin").onkeydown=e=>{if(e.key==="Enter")tryPin()};
 if(location.hash!=="#kitchen")try{if(sessionStorage.getItem("ok")!=="1")gate(()=>{try{sessionStorage.setItem("ok","1")}catch(e){}},H0,false)}catch(e){gate(null,H0,false)}
 $("pincl").onclick=()=>{gateFn=null;document.body.classList.remove("asking")};
 $("hist").onclick=()=>{hd=new Date();hist()};
+{const ph=$("ph"),w=document.createElement("div");w.style.cssText="color:#dc2626;font-weight:700;margin-bottom:8px;display:none";w.textContent="⚠️ انتبه الرقم الذي تكتبه خاطئ";ph.after(w);
+const D=/[0-9٠-٩۰-۹]/g;
+ph.addEventListener("input",()=>{let n=0;const v=ph.value.replace(D,d=>++n>11?"":d);if(n>11)ph.value=v;w.textContent="⚠️ انتبه الرقم الذي تكتبه خاطئ";w.style.display=n>11?"block":"none"});
+const short=()=>{const n=(ph.value.match(D)||[]).length,bad=type==="take"&&ph.value.trim()!==""&&n<11;if(bad){w.textContent="⚠️ الرقم الذي كتبته ناقص";w.style.display="block"}return bad};
+ph.addEventListener("change",short);
+/* يمنع الإرسال والحفظ إذا الرقم ناقص */
+document.addEventListener("click",e=>{if(e.target.id==="prt"&&cart.length&&short()){e.stopPropagation();ph.focus();ph.scrollIntoView({block:"center"})}},true);
+const hide=()=>w.style.display="none";$("tabs").addEventListener("click",hide);$("clr").addEventListener("click",hide);$("prt").addEventListener("click",hide)}
 if(location.hash==="#take")type="take";tabs();menu();render();lastO();
 </script>
 <script>
