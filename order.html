@@ -91,5 +91,5 @@ async function del(c){if(!confirm('حذف الزبون؟'))return;await api(awai
 async function orders(){if(!$('o'))return;try{const all=[];await Promise.all(Object.entries(list).map(async([c,u])=>{const n=await sha('cust|'+c);for(const[k,v]of Object.entries(await api(n+'/orders')||{}))if(!v.done)all.push({n,k,u,v})}));
  $('o').innerHTML=all.sort((a,b)=>a.k-b.k).map(({n,k,u,v})=>{const it=(v.items||[]).filter(x=>MENU[x[0]]),p=myPrices();return `<div class="box"><b>${esc(u.name)}</b> (${TY[u.type]}) ${esc(u.phone)}<br>${it.map(([i,c])=>esc(c)+' × '+MENU[i][0]).join('<br>')}<br>${esc(v.soup)} ${esc(v.note)}<br><b>${f(it.reduce((a,[i,c])=>a+(+c||0)*price(i,u.type,p),0))}</b> <button onclick="done('${n}','${+k}')">تم</button></div>`}).join('')||'ماكو طلبات جديدة'}catch(e){$('o').textContent='ماكو اتصال'}}
 async function done(n,k){await api(n+'/orders/'+k+'/done','PUT',true);orders()}
-if(location.hash==='#admin'){admin();setInterval(orders,15000)}else const h=location.hash.slice(1)||code;h?enter(h):login();
+if(location.hash==='#admin'){admin();setInterval(orders,15000)}else{const h=location.hash.slice(1)||code;h?enter(h):login()}
 </script></body></html>
