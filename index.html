@@ -163,7 +163,7 @@ const MENU=[
  {n:"بيض وبصل",p:0,c:"b"},{n:"نفر بيض عيون",p:0,c:"b"},{n:"نفر بيض خبط",p:0,c:"b"},{n:"شوربة",p:0,c:"b"},
  {n:"قوزي",p:0,c:"l",st:[N,R,S]},{n:"تشريب لحم",p:0,c:"l",st:[N,R,S]},{n:"دليميه لحم",p:0,c:"l",st:[N,R,S]},
  {n:"دجاجه ام ال15",p:0,c:"l",st:[R,S],mx:3},{n:"دجاجه ام 20",p:0,c:"l",st:[R,S],mx:4},{n:"نص دجاج ع التمن",p:0,c:"l",st:[R,S]},
- {n:"ربع ع التمن",p:0,c:"l",st:[Q,R,S]},{n:"ربع مكحل",p:0,c:"l",st:[Q,R,S]},{n:"ربع ناشف",p:0,c:"l",st:[Q,R,S]},
+ {n:"ربع ع التمن",p:0,c:"l",st:[Q,R,S]},{n:"ربع مكحل",p:0,c:"l",st:[Q,R,S]},{n:"ربع ناشف",p:0,c:"l",st:[Q,R,S]},{n:"نص ناشف",p:7000,c:"l",st:[R,S]},
  {n:"سمج",p:0,c:"l",st:[R,S]},{n:"تشريب اجنحه",p:0,c:"l",st:[R]},{n:"تشريب دجاج",p:0,c:"l",st:[Q,R]},
  {n:"تمن ومرق",p:0,c:"l",st:[R,S]},
  {n:"صينيه ام ال7",p:0,c:"l",st:[R,S],mx:3},{n:"صينيه ام ال10",p:0,c:"l",st:[R,S],mx:4},
@@ -184,7 +184,7 @@ let type="halltake",cat="b",sel=[],cart=[],edit=false,prices={},seq=1;
 const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){try{toastMsg('⚠️ ما انحفظ! ذاكرة الجهاز ممتلئة',6000)}catch(_){}}}};
 prices=st.get("prices2",{});seq=st.get("seq",1);
 const $=id=>document.getElementById(id);
-const TRAYP={"مخلمة":3000,"باقلاء":3000,"باسطرمة":3500,"عروگ وبيض":3000,"بيض ولحم":3000,"حميسة":3000,"بيض وبطاطا":3000,"بيض وطماطة":3000,"كبة":3500,"بيض وبصل":3000,"نفر بيض عيون":2500,"نفر بيض خبط":2500,"شوربة":2000,"قوزي":18000,"تشريب لحم":18000,"دليميه لحم":18000,"دجاجه ام ال15":15000,"دجاجه ام 20":20000,"نص دجاج ع التمن":10000,"ربع ع التمن":7000,"ربع مكحل":5000,"ربع ناشف":4000,"سمج":10000,"تشريب اجنحه":5000,"تشريب دجاج":5000,"تمن ومرق":3500,"صينيه ام ال7":7000,"صينيه ام ال10":10000,"دليميه ام ال7":7000,"دليميه ام ال10":10000};
+const TRAYP={"مخلمة":3000,"باقلاء":3000,"باسطرمة":3500,"عروگ وبيض":3500,"بيض ولحم":3000,"حميسة":3000,"بيض وبطاطا":3000,"بيض وطماطة":3000,"كبة":3500,"بيض وبصل":3000,"نفر بيض عيون":2500,"نفر بيض خبط":2500,"شوربة":2000,"قوزي":18000,"تشريب لحم":18000,"دليميه لحم":18000,"دجاجه ام ال15":15000,"دجاجه ام 20":20000,"نص دجاج ع التمن":10000,"ربع ع التمن":7000,"ربع مكحل":5000,"ربع ناشف":4000,"نص ناشف":7000,"سمج":10000,"تشريب اجنحه":5000,"تشريب دجاج":5000,"تمن ومرق":3500,"صينيه ام ال7":7000,"صينيه ام ال10":10000,"دليميه ام ال7":7000,"دليميه ام ال10":10000};
 const DELP={...TRAYP,"تمن ومرق":4000,"نفر بيض عيون":3000,"نفر بيض خبط":3000};
 ["مخلمة","باقلاء","باسطرمة","عروگ وبيض","بيض ولحم","حميسة","بيض وبطاطا","بيض وطماطة","كبة","بيض وبصل"].forEach(n=>DELP[n]=3500);
 const pk=m=>type==="tray"?"t:"+m.n:type==="take"?"d:"+m.n:m.n;
@@ -221,7 +221,7 @@ function menu(){
  $("cats").innerHTML=CATS.map(([k,l])=>`<button class="${k===cat?"on":""}" onclick="setCat('${k}')">${l}</button>`).join("");
  $("menu").innerHTML=MENU.map((m,i)=>[m,i]).sort((a,b)=>cat==="l"?rankL(a[0])-rankL(b[0]):0).map(([m,i])=>(m.c==="*"||m.c===cat)&&!m.hide&&!off[m.n]&&(!m.only||m.only===type)?`<button class="item" data-i="${i}" onclick="tap(${i})">${m.n}<small>${m.grp?"▾":price(m)?fmt(price(m)):m.sp?"✍️":"&nbsp;"}</small></button>`:"").join("");
 }
-const LORD=["تمن ومرق","دجاجه ام ال15","دجاجه ام 20","نص دجاج ع التمن","ربع ع التمن","ربع مكحل","ربع ناشف","تشريب اجنحه","تشريب دجاج","دليميه بدون","لحم","سمج","صواني عليهه دجاج او لحم","تشريب ضيافة","مشروبات","كاسة مرق"];
+const LORD=["تمن ومرق","دجاجه ام ال15","دجاجه ام 20","نص دجاج ع التمن","ربع ع التمن","ربع مكحل","ربع ناشف","نص ناشف","تشريب اجنحه","تشريب دجاج","دليميه بدون","لحم","سمج","صواني عليهه دجاج او لحم","تشريب ضيافة","مشروبات","كاسة مرق"];
 const rankL=m=>{const i=LORD.indexOf(m.n);return i<0?LORD.length:i};
 function setCat(k){cat=k;menu()}
 let ms=[];
@@ -236,7 +236,7 @@ function tap(i){
 }
 function step(i){
  const m=MENU[i],k=sel.length;
- if(m.dl&&k)m.st[1]=sel[0]===0?{t:"السوب",o:["احمر","اصفر"]}:S;
+ if(m.dl&&k)m.st=sel[0]===0?[m.st[0],{t:"السوب",o:["احمر","اصفر"]},S]:[m.st[0],S];
  if(k>=m.st.length){add(i,sel.map((j,x)=>(m.st[x]===R?"التمن: ":m.st[x]===S?"المرق: ":"")+(Array.isArray(j)?[...new Set(j)].map(y=>{const n=j.filter(v=>v===y).length;return (m.st[x]===R&&y===99?"ابيض عليه شعريه":m.st[x].o[y])+(n>1?" ×"+n:"")}).join(" + "):m.st[x].o[j])).join(" - "));return}
  $("mt").textContent=m.n+" — "+m.st[k].t+(m.st[k]===S?" (اختار شكد ما تريد)":m.st[k]===R?" (واحد أو اثنين)":"");
  $("mo").innerHTML=(m.st[k]===S||m.st[k]===R?m.st[k].o.map((o,j)=>j&&off[(m.st[k]===S?"S:":"R:")+o]?"":`<button class="opt" style="${(ms.includes(j)||m.st[k]===R&&j===1&&ms.includes(99))?"background:var(--ac);color:var(--ac2);border-color:var(--ac)":""}" ${j&&(m.st[k]===S||j===1)?`data-s="${j}" data-si="${i}"`:""} onclick="tgS(${i},${j})">${(ms.includes(j)||m.st[k]===R&&j===1&&ms.includes(99))?"✓ ":""}${m.st[k]===R&&j===1&&ms.includes(99)?"ابيض عليه شعريه":o}${ms.filter(v=>v===j).length>1?" ×"+ms.filter(v=>v===j).length:""}</button>`).join("")+`<button class="opt" style="background:var(--hi);color:var(--hi2);${ms.length?"":"opacity:.45"}" onclick="if(ms.length){sel.push(ms.slice());ms=[];step(${i})}">تأكيد${ms.length?" ("+ms.length+")":""}</button>`:m.st[k].o.map((o,j)=>`<button class="opt" onclick="sel.push(${j});step(${i})">${o}</button>`).join(""))+(k?`<button class="opt" style="background:var(--bd)" onclick="sel.pop();ms=[];step(${i})">رجوع</button>`:"");
